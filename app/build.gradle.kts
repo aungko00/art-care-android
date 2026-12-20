@@ -16,8 +16,15 @@ android {
     applicationId = "com.aistudio.artcare.qwkzmp"
     minSdk = 24
     targetSdk = 37
-    versionCode = 1
-    versionName = "1.0"
+    val dynamicVersionCode = (System.getenv("VERSION_CODE")
+      ?: (project.findProperty("VERSION_CODE") as? String))
+      ?.toIntOrNull() ?: 1
+    val dynamicVersionName = (System.getenv("VERSION_NAME")
+      ?: (project.findProperty("VERSION_NAME") as? String))
+      ?.takeIf { it.isNotBlank() } ?: "1.0.0"
+    versionCode = dynamicVersionCode
+    versionName = dynamicVersionName
+    buildConfigField("String", "GITHUB_REPO", "\"aungko00/art-care-android\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

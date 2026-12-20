@@ -157,7 +157,7 @@ object NotificationHelper {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_medication)
-            .setColor(0xFF2E343B.toInt())
+            .setColor(settings.themeMode.notifAccentArgb)
             .setContentTitle(strings.notifTitle)
             .setContentText(bodyText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))

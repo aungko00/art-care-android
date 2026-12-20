@@ -86,6 +86,12 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TodayScreen
 import com.example.ui.theme.ArtCareTheme
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.core.view.WindowCompat
+import com.example.i18n.upgradeStringsFor
+import com.example.ui.components.UpdateAvailableDialog
+import com.example.ui.theme.resolveIsDark
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,8 +100,20 @@ class MainActivity : ComponentActivity() {
             val viewModel: MedicationViewModel = viewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val strings = remember(state.settings.language) { stringsFor(state.settings.language) }
+            val systemDark = isSystemInDarkTheme()
+            val isDark = resolveIsDark(state.settings.themeMode, systemDark)
 
-            ArtCareTheme(isMyanmar = state.settings.language == AppLanguage.MYANMAR) {
+            DisposableEffect(isDark) {
+                val controller = WindowCompat.getInsetsController(window, window.decorView)
+                controller.isAppearanceLightStatusBars = !isDark
+                controller.isAppearanceLightNavigationBars = !isDark
+                onDispose {}
+            }
+
+            ArtCareTheme(
+                themeMode = state.settings.themeMode,
+                isMyanmar = state.settings.language == AppLanguage.MYANMAR
+            ) {
                 CompositionLocalProvider(LocalAppStrings provides strings) {
                     ArtCareAppShell(
                         viewModel = viewModel
@@ -383,6 +401,7 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
 
                             AppTab.SETTINGS -> SettingsScreen(
                                 state = state,
+                                onSelectSubTab = viewModel::selectSettingsSubTab,
                                 onToggleReminder = viewModel::setReminderEnabled,
                                 onUpdateTime = viewModel::setReminderTime,
                                 onUpdateMedicationLabel = viewModel::setMedicationLabel,
@@ -391,6 +410,16 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
                                 onUpdateSnooze = viewModel::setSnoozeMinutes,
                                 onSendTestNotification = viewModel::sendTestNotification,
                                 onLanguageSelected = viewModel::setLanguage,
+                                onSelectTheme = viewModel::setThemeMode,
+                                onToggleVoiceReminder = viewModel::setVoiceReminderEnabled,
+                                onSelectVoiceLanguage = viewModel::setVoiceLanguage,
+                                onSelectVoice = viewModel::setSelectedVoice,
+                                onPreviewVoice = viewModel::previewVoice,
+                                onTestSpokenReminder = viewModel::testSpokenReminder,
+                                onInstallVoiceData = viewModel::openInstallVoiceData,
+                                onCheckUpdates = { viewModel.checkForUpdates(manual = true) },
+                                onToggleAutoCheckUpdates = viewModel::setAutoCheckUpdates,
+                                onSaveGithubToken = viewModel::saveGithubToken,
                                 onRequestNotificationPermission = requestNotificationPermission,
                                 onOpenExactAlarmSettings = openExactAlarmSettings,
                                 onClearAllRecords = viewModel::clearAllRecords
@@ -416,6 +445,27 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
                 viewModel.deleteDayEntry(selectedDate)
             },
             onDismiss = viewModel::closeDaySheet
+        )
+    }
+
+    // GitHub In-App Update Modal Dialog
+    val pendingRelease = state.updateState.pendingRelease
+    if (state.updateState.showUpdateDialog && pendingRelease != null) {
+        val upgradeStrings = remember(state.settings.language) {
+            upgradeStringsFor(state.settings.language)
+        }
+        UpdateAvailableDialog(
+            release = pendingRelease,
+            language = state.settings.language,
+            upgradeStrings = upgradeStrings,
+            isDownloading = state.updateState.isDownloading,
+            downloadProgress = state.updateState.downloadProgress,
+            downloadedApk = state.updateState.downloadedApk,
+            downloadError = state.updateState.downloadError,
+            onDownloadAndInstall = viewModel::downloadAndInstallUpdate,
+            onInstallDownloaded = viewModel::installDownloadedApk,
+            onSkipVersion = viewModel::skipPendingUpdate,
+            onDismiss = viewModel::dismissUpdateDialog
         )
     }
 }

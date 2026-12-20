@@ -10,8 +10,18 @@ import com.example.data.DoseStatus
 import com.example.data.UserSettings
 import com.example.i18n.AppLanguage
 import com.example.i18n.stringsFor
+import com.example.i18n.upgradeStringsFor
 import com.example.reminder.AlarmScheduler
 import com.example.reminder.NotificationHelper
+import com.example.ui.theme.AppThemeMode
+import com.example.update.AppUpdateManager
+import com.example.update.DownloadProgress
+import com.example.update.ReleaseInfo
+import com.example.update.UpdateCheckResult
+import com.example.voice.TtsLanguageStatus
+import com.example.voice.VoiceCatalog
+import com.example.voice.VoiceProfile
+import com.example.voice.VoiceReminderManager
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -21,6 +31,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.Calendar
 
 enum class AppTab {
@@ -29,14 +40,36 @@ enum class AppTab {
     SETTINGS
 }
 
+enum class SettingsSubTab {
+    SCHEDULE,
+    VOICE,
+    THEME,
+    UPDATES,
+    PRIVACY
+}
+
 data class MonthStats(
     val takenCount: Int = 0,
     val missedCount: Int = 0,
     val adherencePercent: Int? = null
 )
 
+data class UpdateUiState(
+    val isChecking: Boolean = false,
+    val statusMessage: String? = null,
+    val statusIsError: Boolean = false,
+    val pendingRelease: ReleaseInfo? = null,
+    val showUpdateDialog: Boolean = false,
+    val isDownloading: Boolean = false,
+    val downloadProgress: DownloadProgress? = null,
+    val downloadedApk: File? = null,
+    val downloadError: String? = null,
+    val releaseHistory: List<ReleaseInfo> = emptyList()
+)
+
 data class ArtCareUiState(
     val selectedTab: AppTab = AppTab.TODAY,
+    val selectedSettingsTab: SettingsSubTab = SettingsSubTab.SCHEDULE,
     val settings: UserSettings = UserSettings(),
     val recordsByDate: Map<String, DoseRecord> = emptyMap(),
     val today: DateKey = DateKey.today(),
@@ -50,7 +83,10 @@ data class ArtCareUiState(
     val currentStreak: Int = 0,
     val adherence30Days: Int? = null,
     val monthStats: MonthStats = MonthStats(),
-    val last7Days: List<DateKey> = emptyList()
+    val last7Days: List<DateKey> = emptyList(),
+    val playingVoiceId: String? = null,
+    val voiceLanguageStatus: TtsLanguageStatus = TtsLanguageStatus.CHECKING,
+    val updateState: UpdateUiState = UpdateUiState()
 ) {
     val todayRecord: DoseRecord?
         get() = recordsByDate[today.key]
@@ -61,6 +97,7 @@ data class ArtCareUiState(
 
 private data class LocalNavState(
     val selectedTab: AppTab = AppTab.TODAY,
+    val selectedSettingsTab: SettingsSubTab = SettingsSubTab.SCHEDULE,
     val visibleYear: Int = DateKey.today().year,
     val visibleMonth: Int = DateKey.today().month,
     val selectedSheetDate: DateKey? = null,
@@ -76,6 +113,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
     private val app = application as ArtCareApplication
     private val doseRepo = app.doseRepository
     private val settingsRepo = app.settingsRepository
+    private val voiceManager = VoiceReminderManager.getInstance(application)
 
     private val navState = MutableStateFlow(
         LocalNavState(
@@ -87,23 +125,44 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         )
     )
 
+    private val _updateState = MutableStateFlow(UpdateUiState())
     private val _toastMessage = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val toastMessage: SharedFlow<String> = _toastMessage.asSharedFlow()
+
+    private var didAutoCheckThisSession = false
 
     val uiState: StateFlow<ArtCareUiState> = combine(
         doseRepo.allRecords,
         settingsRepo.settingsFlow,
-        navState
-    ) { records, settings, nav ->
+        navState,
+        voiceManager.playingVoiceId,
+        voiceManager.languageStatus,
+        _updateState
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val records = values[0] as List<DoseRecord>
+        val settings = values[1] as UserSettings
+        val nav = values[2] as LocalNavState
+        val playingId = values[3] as String?
+        @Suppress("UNCHECKED_CAST")
+        val ttsStatuses = values[4] as Map<AppLanguage, TtsLanguageStatus>
+        val updateUi = values[5] as UpdateUiState
+
         val today = nav.todaySnapshot
         val map = records.associateBy { it.dateKey }
         val streak = computeStreak(map, today)
         val adherence30 = computeRollingAdherence(map, today, days = 30)
         val monthStats = computeMonthStats(map, nav.visibleYear, nav.visibleMonth)
         val last7 = (-6..0).map { today.plusDays(it) }
+        val cachedHistory = if (updateUi.releaseHistory.isEmpty() && settings.cachedReleasesJson.isNotBlank()) {
+            AppUpdateManager.deserializeCachedReleases(settings.cachedReleasesJson)
+        } else {
+            updateUi.releaseHistory
+        }
 
         ArtCareUiState(
             selectedTab = nav.selectedTab,
+            selectedSettingsTab = nav.selectedSettingsTab,
             settings = settings,
             recordsByDate = map,
             today = today,
@@ -117,7 +176,10 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
             currentStreak = streak,
             adherence30Days = adherence30,
             monthStats = monthStats,
-            last7Days = last7
+            last7Days = last7,
+            playingVoiceId = playingId,
+            voiceLanguageStatus = ttsStatuses[settings.voiceLanguage] ?: TtsLanguageStatus.CHECKING,
+            updateState = updateUi.copy(releaseHistory = cachedHistory)
         )
     }.stateIn(
         scope = viewModelScope,
@@ -131,6 +193,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
     )
 
     init {
+        voiceManager.warmup()
         viewModelScope.launch {
             val settings = settingsRepo.getCurrentSettings()
             NotificationHelper.ensureChannels(app, settings)
@@ -141,10 +204,15 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     settings.reminderMinute
                 )
             }
+            if (settings.autoCheckUpdates && !didAutoCheckThisSession) {
+                didAutoCheckThisSession = true
+                checkForUpdates(manual = false)
+            }
         }
     }
 
     fun refreshClockAndPermissions() {
+        voiceManager.refreshAllLanguageStatuses()
         navState.value = navState.value.copy(
             hasNotificationPermission = NotificationHelper.hasNotificationPermission(app),
             canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(app),
@@ -167,6 +235,16 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
 
     fun selectTab(tab: AppTab) {
         navState.value = navState.value.copy(selectedTab = tab)
+    }
+
+    fun selectSettingsSubTab(subTab: SettingsSubTab) {
+        navState.value = navState.value.copy(selectedSettingsTab = subTab)
+        if (subTab == SettingsSubTab.VOICE) {
+            viewModelScope.launch {
+                val settings = settingsRepo.getCurrentSettings()
+                voiceManager.checkLanguageStatus(settings.voiceLanguage)
+            }
+        }
     }
 
     fun prevMonth() {
@@ -194,6 +272,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
 
     fun confirmTodayTaken() {
         viewModelScope.launch {
+            voiceManager.stop()
             val settings = settingsRepo.getCurrentSettings()
             val today = DateKey.today()
             doseRepo.markTaken(
@@ -244,6 +323,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 note = note
             )
             if (date == DateKey.today() && status == DoseStatus.TAKEN) {
+                voiceManager.stop()
                 AlarmScheduler.cancelSnooze(app)
                 NotificationHelper.cancelReminder(app)
                 if (settings.isReminderEnabled) {
@@ -287,6 +367,51 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun setThemeMode(mode: AppThemeMode) {
+        viewModelScope.launch {
+            settingsRepo.setThemeMode(mode)
+        }
+    }
+
+    fun setVoiceReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepo.setVoiceReminderEnabled(enabled)
+            if (!enabled) voiceManager.stop()
+        }
+    }
+
+    fun setVoiceLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            settingsRepo.setVoiceLanguage(language)
+            voiceManager.checkLanguageStatus(language)
+        }
+    }
+
+    fun setSelectedVoice(voiceId: String) {
+        viewModelScope.launch {
+            settingsRepo.setSelectedVoiceId(voiceId)
+        }
+    }
+
+    fun previewVoice(profile: VoiceProfile) {
+        viewModelScope.launch {
+            val settings = settingsRepo.getCurrentSettings()
+            voiceManager.previewVoice(settings.voiceLanguage, profile)
+        }
+    }
+
+    fun testSpokenReminder() {
+        viewModelScope.launch {
+            val settings = settingsRepo.getCurrentSettings()
+            val profile = VoiceCatalog.findById(settings.selectedVoiceId)
+            voiceManager.previewVoice(settings.voiceLanguage, profile)
+        }
+    }
+
+    fun openInstallVoiceData() {
+        VoiceReminderManager.openInstallVoiceData(app)
+    }
+
     fun setReminderTime(hour: Int, minute: Int) {
         viewModelScope.launch {
             settingsRepo.setReminderTime(hour, minute)
@@ -309,6 +434,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     updated.reminderMinute
                 )
             } else {
+                voiceManager.stop()
                 AlarmScheduler.cancelAll(app)
                 NotificationHelper.cancelReminder(app)
             }
@@ -356,9 +482,138 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 isTest = true,
                 isRepost = false
             )
+            if (settings.voiceReminderEnabled) {
+                voiceManager.speakAlarmReminder(settings.voiceLanguage, settings.selectedVoiceId)
+            }
             refreshClockAndPermissions()
             _toastMessage.emit(stringsFor(settings.language).settingsTestNotificationSent)
         }
+    }
+
+    fun setAutoCheckUpdates(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepo.setAutoCheckUpdates(enabled)
+        }
+    }
+
+    fun saveGithubToken(token: String) {
+        viewModelScope.launch {
+            settingsRepo.setGithubToken(token)
+            val settings = settingsRepo.getCurrentSettings()
+            _toastMessage.emit(upgradeStringsFor(settings.language).updateTokenSaved)
+        }
+    }
+
+    fun checkForUpdates(manual: Boolean = true) {
+        if (_updateState.value.isChecking) return
+        viewModelScope.launch {
+            val settings = settingsRepo.getCurrentSettings()
+            val upStrings = upgradeStringsFor(settings.language)
+            _updateState.value = _updateState.value.copy(
+                isChecking = true,
+                statusMessage = null,
+                statusIsError = false
+            )
+            when (val result = AppUpdateManager.checkForUpdates(settings.githubToken)) {
+                is UpdateCheckResult.UpdateAvailable -> {
+                    settingsRepo.setCachedReleasesJson(AppUpdateManager.serializeReleases(result.history))
+                    val skipped = !manual && result.release.tagName == settings.skippedVersionTag
+                    _updateState.value = _updateState.value.copy(
+                        isChecking = false,
+                        pendingRelease = result.release,
+                        showUpdateDialog = !skipped,
+                        statusMessage = "${upStrings.updateNewVersion}: ${result.release.tagName}",
+                        statusIsError = false,
+                        downloadedApk = null,
+                        downloadError = null,
+                        releaseHistory = result.history
+                    )
+                }
+                is UpdateCheckResult.UpToDate -> {
+                    settingsRepo.setCachedReleasesJson(AppUpdateManager.serializeReleases(result.history))
+                    _updateState.value = _updateState.value.copy(
+                        isChecking = false,
+                        pendingRelease = null,
+                        showUpdateDialog = false,
+                        statusMessage = "${upStrings.updateUpToDate} (v${AppUpdateManager.currentVersionName})",
+                        statusIsError = false,
+                        releaseHistory = result.history
+                    )
+                }
+                is UpdateCheckResult.Error -> {
+                    val message = when {
+                        result.isAuthError -> upStrings.updateErrorAuth
+                        result.isNotFoundOrEmpty -> upStrings.updateErrorNoRelease
+                        else -> upStrings.updateErrorNetwork
+                    }
+                    _updateState.value = _updateState.value.copy(
+                        isChecking = false,
+                        statusMessage = if (manual) message else null,
+                        statusIsError = manual
+                    )
+                }
+            }
+        }
+    }
+
+    fun downloadAndInstallUpdate() {
+        val release = _updateState.value.pendingRelease ?: return
+        if (_updateState.value.isDownloading) return
+        viewModelScope.launch {
+            val settings = settingsRepo.getCurrentSettings()
+            val upStrings = upgradeStringsFor(settings.language)
+            _updateState.value = _updateState.value.copy(
+                isDownloading = true,
+                downloadProgress = DownloadProgress(0, 0L, release.apkSizeBytes),
+                downloadError = null
+            )
+            val result = AppUpdateManager.downloadApk(
+                context = app,
+                release = release,
+                githubToken = settings.githubToken,
+                onProgress = { progress ->
+                    _updateState.value = _updateState.value.copy(downloadProgress = progress)
+                }
+            )
+            result.onSuccess { apkFile ->
+                _updateState.value = _updateState.value.copy(
+                    isDownloading = false,
+                    downloadedApk = apkFile,
+                    downloadError = null
+                )
+                val launched = AppUpdateManager.installApk(app, apkFile)
+                if (!launched) {
+                    _toastMessage.emit(upStrings.updatePermissionHint)
+                }
+            }.onFailure { err ->
+                _updateState.value = _updateState.value.copy(
+                    isDownloading = false,
+                    downloadError = err.localizedMessage ?: upStrings.updateErrorNetwork
+                )
+            }
+        }
+    }
+
+    fun installDownloadedApk(file: File) {
+        viewModelScope.launch {
+            val settings = settingsRepo.getCurrentSettings()
+            val launched = AppUpdateManager.installApk(app, file)
+            if (!launched) {
+                _toastMessage.emit(upgradeStringsFor(settings.language).updatePermissionHint)
+            }
+        }
+    }
+
+    fun skipPendingUpdate() {
+        val tag = _updateState.value.pendingRelease?.tagName ?: return
+        viewModelScope.launch {
+            settingsRepo.setSkippedVersionTag(tag)
+            _updateState.value = _updateState.value.copy(showUpdateDialog = false)
+        }
+    }
+
+    fun dismissUpdateDialog() {
+        _updateState.value = _updateState.value.copy(showUpdateDialog = false)
     }
 
     fun clearAllRecords() {

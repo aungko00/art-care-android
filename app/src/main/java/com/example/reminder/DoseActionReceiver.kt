@@ -6,6 +6,7 @@ import android.content.Intent
 import com.example.ArtCareApplication
 import com.example.data.DateKey
 import com.example.data.DoseStatus
+import com.example.voice.VoiceReminderManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -24,6 +25,7 @@ class DoseActionReceiver : BroadcastReceiver() {
 
                 when (action) {
                     NotificationHelper.ACTION_CONFIRM_TAKEN -> {
+                        VoiceReminderManager.getInstance(context).stop()
                         app.doseRepository.markTaken(
                             dateKey = todayKey,
                             scheduledHour = settings.reminderHour,
@@ -43,6 +45,7 @@ class DoseActionReceiver : BroadcastReceiver() {
                     }
 
                     NotificationHelper.ACTION_SNOOZE -> {
+                        VoiceReminderManager.getInstance(context).stop()
                         AlarmScheduler.scheduleSnooze(context, settings.snoozeMinutes)
                         // Keep the notification visible in a calm snoozed state until confirmed
                         NotificationHelper.showPersistentReminder(

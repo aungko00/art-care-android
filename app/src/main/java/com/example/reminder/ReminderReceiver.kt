@@ -6,6 +6,7 @@ import android.content.Intent
 import com.example.ArtCareApplication
 import com.example.data.DateKey
 import com.example.data.DoseStatus
+import com.example.voice.VoiceReminderManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,6 +40,12 @@ class ReminderReceiver : BroadcastReceiver() {
                         isTest = false,
                         isRepost = false
                     )
+                    if (settings.voiceReminderEnabled) {
+                        VoiceReminderManager.getInstance(context).speakAlarmReminder(
+                            language = settings.voiceLanguage,
+                            profileId = settings.selectedVoiceId
+                        )
+                    }
                 }
             } finally {
                 pendingResult.finish()

@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,11 +27,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Vibration
@@ -59,22 +66,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.DateKey
 import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
 import com.example.i18n.extraStringsFor
 import com.example.i18n.localizeDigits
+import com.example.i18n.upgradeStringsFor
 import com.example.ui.ArtCareUiState
+import com.example.ui.SettingsSubTab
 import com.example.ui.components.DoseTimePickerDialog
 import com.example.ui.components.LanguageDropdownButton
-import com.example.ui.components.hoverScaleAndCursor
-import com.example.ui.components.rememberHoverPressState
+import com.example.ui.components.SettingsThemeTabContent
+import com.example.ui.components.SettingsUpdatesTabContent
+import com.example.ui.components.SettingsVoiceTabContent
+import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.statusColors
+import com.example.voice.VoiceProfile
 
 @Composable
 fun SettingsScreen(
     state: ArtCareUiState,
+    onSelectSubTab: (SettingsSubTab) -> Unit,
     onToggleReminder: (Boolean) -> Unit,
     onUpdateTime: (Int, Int) -> Unit,
     onUpdateMedicationLabel: (String) -> Unit,
@@ -83,6 +97,16 @@ fun SettingsScreen(
     onUpdateSnooze: (Int) -> Unit,
     onSendTestNotification: () -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
+    onSelectTheme: (AppThemeMode) -> Unit,
+    onToggleVoiceReminder: (Boolean) -> Unit,
+    onSelectVoiceLanguage: (AppLanguage) -> Unit,
+    onSelectVoice: (String) -> Unit,
+    onPreviewVoice: (VoiceProfile) -> Unit,
+    onTestSpokenReminder: () -> Unit,
+    onInstallVoiceData: () -> Unit,
+    onCheckUpdates: () -> Unit,
+    onToggleAutoCheckUpdates: (Boolean) -> Unit,
+    onSaveGithubToken: (String) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
     onClearAllRecords: () -> Unit,
@@ -91,6 +115,7 @@ fun SettingsScreen(
     val strings = LocalAppStrings.current
     val language = state.settings.language
     val extras = remember(language) { extraStringsFor(language) }
+    val upStrings = remember(language) { upgradeStringsFor(language) }
     val status = MaterialTheme.statusColors
 
     var showTimePicker by remember { mutableStateOf(false) }
@@ -99,309 +124,353 @@ fun SettingsScreen(
     var showSnoozeMenu by remember { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+                .widthIn(max = 640.dp)
         ) {
-            // Section 1: Dose Schedule
-            item {
-                SettingsSection(title = strings.settingsSectionReminder) {
-                    SettingsToggleRow(
+            // Segmented 5-Icon Tab Bar styled after screenshot 2
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    SegmentedIconTab(
+                        selected = state.selectedSettingsTab == SettingsSubTab.SCHEDULE,
                         icon = Icons.Rounded.Alarm,
-                        title = strings.settingsEnableReminder,
-                        subtitle = strings.settingsEnableReminderDesc,
-                        checked = state.settings.isReminderEnabled,
-                        onCheckedChange = onToggleReminder,
-                        testTag = "settings_enable_reminder_switch"
+                        label = upStrings.tabSchedule,
+                        onClick = { onSelectSubTab(SettingsSubTab.SCHEDULE) },
+                        testTag = "settings_tab_schedule",
+                        modifier = Modifier.weight(1f)
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingsClickableRow(
-                        icon = Icons.Rounded.Schedule,
-                        title = strings.settingsReminderTime,
-                        valueText = DateKey.formatTime12(
-                            state.settings.reminderHour,
-                            state.settings.reminderMinute,
-                            language
-                        ),
-                        onClick = { showTimePicker = true },
-                        testTag = "settings_time_row"
+                    SegmentedIconTab(
+                        selected = state.selectedSettingsTab == SettingsSubTab.VOICE,
+                        icon = Icons.Rounded.RecordVoiceOver,
+                        label = upStrings.tabVoice,
+                        onClick = { onSelectSubTab(SettingsSubTab.VOICE) },
+                        testTag = "settings_tab_voice",
+                        modifier = Modifier.weight(1f)
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingsClickableRow(
-                        icon = Icons.Rounded.Edit,
-                        title = strings.settingsMedicationName,
-                        valueText = state.settings.medicationLabel,
-                        onClick = { showLabelDialog = true },
-                        testTag = "settings_label_row"
+                    SegmentedIconTab(
+                        selected = state.selectedSettingsTab == SettingsSubTab.THEME,
+                        icon = Icons.Rounded.Palette,
+                        label = upStrings.tabTheme,
+                        onClick = { onSelectSubTab(SettingsSubTab.THEME) },
+                        testTag = "settings_tab_theme",
+                        modifier = Modifier.weight(1f)
+                    )
+                    SegmentedIconTab(
+                        selected = state.selectedSettingsTab == SettingsSubTab.UPDATES,
+                        icon = Icons.Rounded.Download,
+                        label = upStrings.tabUpdates,
+                        onClick = { onSelectSubTab(SettingsSubTab.UPDATES) },
+                        testTag = "settings_tab_updates",
+                        modifier = Modifier.weight(1f)
+                    )
+                    SegmentedIconTab(
+                        selected = state.selectedSettingsTab == SettingsSubTab.PRIVACY,
+                        icon = Icons.Rounded.Language,
+                        label = upStrings.tabPrivacy,
+                        onClick = { onSelectSubTab(SettingsSubTab.PRIVACY) },
+                        testTag = "settings_tab_privacy",
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
 
-            // Section 2: Persistent Notifications
-            item {
-                SettingsSection(title = strings.settingsSectionNotification) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.NotificationsActive,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = strings.settingsPersistentTitle,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = strings.settingsPersistentDesc,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingsToggleRow(
-                        icon = Icons.Rounded.VolumeUp,
-                        title = strings.settingsSound,
-                        subtitle = null,
-                        checked = state.settings.soundEnabled,
-                        onCheckedChange = onToggleSound,
-                        testTag = "settings_sound_switch"
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingsToggleRow(
-                        icon = Icons.Rounded.Vibration,
-                        title = strings.settingsVibration,
-                        subtitle = null,
-                        checked = state.settings.vibrationEnabled,
-                        onCheckedChange = onToggleVibration,
-                        testTag = "settings_vibration_switch"
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        SettingsClickableRow(
-                            icon = Icons.Rounded.Snooze,
-                            title = strings.settingsSnooze,
-                            valueText = "${state.settings.snoozeMinutes.localizeDigits(language)} ${strings.settingsMinutesUnit}",
-                            trailingIcon = Icons.Rounded.KeyboardArrowDown,
-                            onClick = { showSnoozeMenu = true },
-                            testTag = "settings_snooze_row"
-                        )
-                        DropdownMenu(
-                            expanded = showSnoozeMenu,
-                            onDismissRequest = { showSnoozeMenu = false }
-                        ) {
-                            listOf(5, 10, 15, 20, 30, 60).forEach { minutes ->
-                                DropdownMenuItem(
-                                    text = { Text("${minutes.localizeDigits(language)} ${strings.settingsMinutesUnit}") },
-                                    onClick = {
-                                        onUpdateSnooze(minutes)
-                                        showSnoozeMenu = false
+            // Tab Body Content
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item {
+                    AnimatedContent(
+                        targetState = state.selectedSettingsTab,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "settings_sub_tab"
+                    ) { subTab ->
+                        when (subTab) {
+                            SettingsSubTab.SCHEDULE -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                SettingsSection(title = strings.settingsSectionReminder) {
+                                    SettingsToggleRow(
+                                        icon = Icons.Rounded.Alarm,
+                                        title = strings.settingsEnableReminder,
+                                        subtitle = null,
+                                        checked = state.settings.isReminderEnabled,
+                                        onCheckedChange = onToggleReminder,
+                                        testTag = "settings_enable_reminder_switch"
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    SettingsClickableRow(
+                                        icon = Icons.Rounded.Schedule,
+                                        title = strings.settingsReminderTime,
+                                        valueText = DateKey.formatTime12(
+                                            state.settings.reminderHour,
+                                            state.settings.reminderMinute,
+                                            language
+                                        ),
+                                        onClick = { showTimePicker = true },
+                                        testTag = "settings_time_row"
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    SettingsClickableRow(
+                                        icon = Icons.Rounded.Edit,
+                                        title = strings.settingsMedicationName,
+                                        valueText = state.settings.medicationLabel,
+                                        onClick = { showLabelDialog = true },
+                                        testTag = "settings_label_row"
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    SettingsToggleRow(
+                                        icon = Icons.Rounded.VolumeUp,
+                                        title = strings.settingsSound,
+                                        subtitle = null,
+                                        checked = state.settings.soundEnabled,
+                                        onCheckedChange = onToggleSound,
+                                        testTag = "settings_sound_switch"
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    SettingsToggleRow(
+                                        icon = Icons.Rounded.Vibration,
+                                        title = strings.settingsVibration,
+                                        subtitle = null,
+                                        checked = state.settings.vibrationEnabled,
+                                        onCheckedChange = onToggleVibration,
+                                        testTag = "settings_vibration_switch"
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    Box(modifier = Modifier.fillMaxWidth()) {
+                                        SettingsClickableRow(
+                                            icon = Icons.Rounded.Snooze,
+                                            title = strings.settingsSnooze,
+                                            valueText = "${state.settings.snoozeMinutes.localizeDigits(language)} ${strings.settingsMinutesUnit}",
+                                            trailingIcon = Icons.Rounded.KeyboardArrowDown,
+                                            onClick = { showSnoozeMenu = true },
+                                            testTag = "settings_snooze_row"
+                                        )
+                                        DropdownMenu(
+                                            expanded = showSnoozeMenu,
+                                            onDismissRequest = { showSnoozeMenu = false }
+                                        ) {
+                                            listOf(5, 10, 15, 20, 30, 60).forEach { minutes ->
+                                                DropdownMenuItem(
+                                                    text = { Text("${minutes.localizeDigits(language)} ${strings.settingsMinutesUnit}") },
+                                                    onClick = {
+                                                        onUpdateSnooze(minutes)
+                                                        showSnoozeMenu = false
+                                                    }
+                                                )
+                                            }
+                                        }
                                     }
-                                )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    Box(modifier = Modifier.padding(12.dp)) {
+                                        OutlinedButton(
+                                            onClick = onSendTestNotification,
+                                            shape = RoundedCornerShape(14.dp),
+                                            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = 48.dp)
+                                                .testTag("send_test_notification_button")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.NotificationsActive,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = strings.settingsTestNotification,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
+                                    }
+                                }
+
+                                SettingsSection(title = extras.readinessSection) {
+                                    ReadinessStatusRow(
+                                        title = extras.notifStatusTitle,
+                                        ok = state.hasNotificationPermission,
+                                        okLabel = extras.permStatusGranted,
+                                        missingLabel = extras.permStatusMissing,
+                                        okFg = status.takenFg,
+                                        okBg = status.takenBg,
+                                        warnFg = status.pendingFg,
+                                        warnBg = status.pendingBg,
+                                        onClick = if (!state.hasNotificationPermission) onRequestNotificationPermission else null
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    ReadinessStatusRow(
+                                        title = extras.exactAlarmStatusTitle,
+                                        ok = state.canScheduleExactAlarms,
+                                        okLabel = extras.permStatusGranted,
+                                        missingLabel = extras.permStatusMissing,
+                                        okFg = status.takenFg,
+                                        okBg = status.takenBg,
+                                        warnFg = status.pendingFg,
+                                        warnBg = status.pendingBg,
+                                        onClick = if (!state.canScheduleExactAlarms) onOpenExactAlarmSettings else null
+                                    )
+                                }
+                            }
+
+                            SettingsSubTab.VOICE -> SettingsVoiceTabContent(
+                                voiceReminderEnabled = state.settings.voiceReminderEnabled,
+                                voiceLanguage = state.settings.voiceLanguage,
+                                selectedVoiceId = state.settings.selectedVoiceId,
+                                playingVoiceId = state.playingVoiceId,
+                                languageStatus = state.voiceLanguageStatus,
+                                upgradeStrings = upStrings,
+                                onToggleVoiceReminder = onToggleVoiceReminder,
+                                onSelectVoiceLanguage = onSelectVoiceLanguage,
+                                onSelectVoice = onSelectVoice,
+                                onPreviewVoice = onPreviewVoice,
+                                onInstallVoiceData = onInstallVoiceData,
+                                onTestSpokenReminder = onTestSpokenReminder
+                            )
+
+                            SettingsSubTab.THEME -> SettingsThemeTabContent(
+                                selectedTheme = state.settings.themeMode,
+                                upgradeStrings = upStrings,
+                                onSelectTheme = onSelectTheme
+                            )
+
+                            SettingsSubTab.UPDATES -> SettingsUpdatesTabContent(
+                                isChecking = state.updateState.isChecking,
+                                statusMessage = state.updateState.statusMessage,
+                                statusIsError = state.updateState.statusIsError,
+                                autoCheckEnabled = state.settings.autoCheckUpdates,
+                                savedToken = state.settings.githubToken,
+                                releaseHistory = state.updateState.releaseHistory,
+                                upgradeStrings = upStrings,
+                                onCheckUpdates = onCheckUpdates,
+                                onToggleAutoCheck = onToggleAutoCheckUpdates,
+                                onSaveToken = onSaveGithubToken
+                            )
+
+                            SettingsSubTab.PRIVACY -> SettingsSection(title = strings.settingsSectionGeneral) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(MaterialTheme.colorScheme.primaryContainer),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Language,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        Text(
+                                            text = strings.settingsLanguage,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    LanguageDropdownButton(
+                                        selectedLanguage = state.settings.language,
+                                        onLanguageSelected = onLanguageSelected,
+                                        expandedLabel = true
+                                    )
+                                }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(MaterialTheme.colorScheme.primaryContainer),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Lock,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            text = strings.settingsPrivacyTitle,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = strings.settingsPrivacyBody,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 52.dp)
+                                        .clickable(onClick = { showResetDialog = true })
+                                        .padding(horizontal = 14.dp, vertical = 12.dp)
+                                        .testTag("settings_reset_row"),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.DeleteForever,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Text(
+                                        text = strings.settingsResetData,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
                             }
                         }
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Box(modifier = Modifier.padding(14.dp)) {
-                        val testHover = rememberHoverPressState(hoverScale = 1.02f)
-                        OutlinedButton(
-                            onClick = onSendTestNotification,
-                            interactionSource = testHover.interactionSource,
-                            shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 50.dp)
-                                .hoverScaleAndCursor(testHover)
-                                .testTag("send_test_notification_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.NotificationsActive,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = strings.settingsTestNotification,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
                 }
+                item { Spacer(modifier = Modifier.height(10.dp)) }
             }
-
-            // Section 3: Android Readiness Verification
-            item {
-                SettingsSection(title = extras.readinessSection) {
-                    ReadinessStatusRow(
-                        title = extras.notifStatusTitle,
-                        ok = state.hasNotificationPermission,
-                        okLabel = extras.permStatusGranted,
-                        missingLabel = extras.permStatusMissing,
-                        okFg = status.takenFg,
-                        okBg = status.takenBg,
-                        warnFg = status.pendingFg,
-                        warnBg = status.pendingBg,
-                        onClick = if (!state.hasNotificationPermission) onRequestNotificationPermission else null
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    ReadinessStatusRow(
-                        title = extras.exactAlarmStatusTitle,
-                        ok = state.canScheduleExactAlarms,
-                        okLabel = extras.permStatusGranted,
-                        missingLabel = extras.permStatusMissing,
-                        okFg = status.takenFg,
-                        okBg = status.takenBg,
-                        warnFg = status.pendingFg,
-                        warnBg = status.pendingBg,
-                        onClick = if (!state.canScheduleExactAlarms) onOpenExactAlarmSettings else null
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    ReadinessStatusRow(
-                        title = extras.activeNotifStateTitle,
-                        ok = !state.isActiveNotificationShowing,
-                        okLabel = if (state.settings.isReminderEnabled) extras.activeNotifIdle else extras.alertsPausedLabel,
-                        missingLabel = extras.activeNotifShowing,
-                        okFg = MaterialTheme.colorScheme.primary,
-                        okBg = MaterialTheme.colorScheme.primaryContainer,
-                        warnFg = status.pendingFg,
-                        warnBg = status.pendingBg,
-                        onClick = null
-                    )
-                }
-            }
-
-            // Section 4: Language & On-device Privacy
-            item {
-                SettingsSection(title = strings.settingsSectionGeneral) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Language,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Text(
-                                text = strings.settingsLanguage,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        LanguageDropdownButton(
-                            selectedLanguage = state.settings.language,
-                            onLanguageSelected = onLanguageSelected,
-                            expandedLabel = true
-                        )
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Lock,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = strings.settingsPrivacyTitle,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = strings.settingsPrivacyBody,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 54.dp)
-                            .clickable(onClick = { showResetDialog = true })
-                            .padding(horizontal = 16.dp, vertical = 14.dp)
-                            .testTag("settings_reset_row"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.DeleteForever,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Text(
-                            text = strings.settingsResetData,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 
-    // Reliable Localized Dose Time Picker Dialog
     if (showTimePicker) {
         DoseTimePickerDialog(
             initialHour = state.settings.reminderHour,
@@ -415,7 +484,6 @@ fun SettingsScreen(
         )
     }
 
-    // Medication Label Dialog
     if (showLabelDialog) {
         var labelInput by remember(state.settings.medicationLabel) {
             mutableStateOf(state.settings.medicationLabel)
@@ -436,24 +504,17 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        onUpdateMedicationLabel(labelInput)
-                        showLabelDialog = false
-                    }
-                ) {
-                    Text(strings.settingsSave)
-                }
+                Button(onClick = {
+                    onUpdateMedicationLabel(labelInput)
+                    showLabelDialog = false
+                }) { Text(strings.settingsSave) }
             },
             dismissButton = {
-                TextButton(onClick = { showLabelDialog = false }) {
-                    Text(strings.settingsCancel)
-                }
+                TextButton(onClick = { showLabelDialog = false }) { Text(strings.settingsCancel) }
             }
         )
     }
 
-    // Reset Confirmation Dialog
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
@@ -469,75 +530,51 @@ fun SettingsScreen(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
                     )
-                ) {
-                    Text(strings.settingsResetConfirm)
-                }
+                ) { Text(strings.settingsResetConfirm) }
             },
             dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text(strings.settingsCancel)
-                }
+                TextButton(onClick = { showResetDialog = false }) { Text(strings.settingsCancel) }
             }
         )
     }
 }
 
 @Composable
-private fun ReadinessStatusRow(
-    title: String,
-    ok: Boolean,
-    okLabel: String,
-    missingLabel: String,
-    okFg: Color,
-    okBg: Color,
-    warnFg: Color,
-    warnBg: Color,
-    onClick: (() -> Unit)?
+private fun SegmentedIconTab(
+    selected: Boolean,
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    testTag: String,
+    modifier: Modifier = Modifier
 ) {
-    val rowMod = if (onClick != null) {
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    } else {
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    }
-    Row(
-        modifier = rowMod,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+            .testTag(testTag)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.weight(1f)
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
-                contentDescription = null,
-                tint = if (ok) okFg else warnFg,
-                modifier = Modifier.size(20.dp)
+                imageVector = icon,
+                contentDescription = label,
+                tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
             )
             Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = if (ok) okBg else warnBg
-        ) {
-            Text(
-                text = if (ok) okLabel else missingLabel,
+                text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (ok) okFg else warnFg,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -548,16 +585,16 @@ private fun SettingsSection(
     title: String,
     content: @Composable () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         Surface(
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth()
@@ -579,15 +616,15 @@ private fun SettingsToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 52.dp)
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(34.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
@@ -596,7 +633,7 @@ private fun SettingsToggleRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(19.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -630,32 +667,19 @@ private fun SettingsClickableRow(
     testTag: String,
     trailingIcon: ImageVector? = null
 ) {
-    val hover = rememberHoverPressState(hoverScale = 1.005f, pressScale = 0.99f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .hoverScaleAndCursor(hover)
-            .background(
-                if (hover.isHovered) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                } else {
-                    MaterialTheme.colorScheme.surface
-                }
-            )
-            .clickable(
-                interactionSource = hover.interactionSource,
-                indication = androidx.compose.material3.ripple(),
-                onClick = onClick
-            )
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .heightIn(min = 52.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(34.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
@@ -664,7 +688,7 @@ private fun SettingsClickableRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(19.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
         Text(
@@ -678,7 +702,7 @@ private fun SettingsClickableRow(
             color = MaterialTheme.colorScheme.primaryContainer
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -697,6 +721,67 @@ private fun SettingsClickableRow(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ReadinessStatusRow(
+    title: String,
+    ok: Boolean,
+    okLabel: String,
+    missingLabel: String,
+    okFg: Color,
+    okBg: Color,
+    warnFg: Color,
+    warnBg: Color,
+    onClick: (() -> Unit)?
+) {
+    val rowMod = if (onClick != null) {
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    } else {
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    }
+    Row(
+        modifier = rowMod,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(
+                imageVector = if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
+                contentDescription = null,
+                tint = if (ok) okFg else warnFg,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = if (ok) okBg else warnBg
+        ) {
+            Text(
+                text = if (ok) okLabel else missingLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (ok) okFg else warnFg,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            )
         }
     }
 }
