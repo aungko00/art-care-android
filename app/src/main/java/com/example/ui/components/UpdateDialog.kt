@@ -319,14 +319,14 @@ fun UpdateAvailableDialog(
                         icon = Icons.Rounded.SkipNext,
                         enabled = !isDownloading,
                         onClick = onSkipVersion,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.4f),
                         testTag = "update_skip_button"
                     )
                     ArtSecondaryButton(
                         text = upgradeStrings.updateLater,
                         enabled = !isDownloading,
                         onClick = onDismiss,
-                        modifier = Modifier.weight(0.7f),
+                        modifier = Modifier.weight(0.65f),
                         testTag = "update_later_button"
                     )
                 }
