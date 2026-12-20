@@ -41,21 +41,24 @@ jobs:
           set -euo pipefail
           if [ -n "${DEBUG_KEYSTORE_BASE64:-}" ]; then
             printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > debug.keystore
-            echo "Restored debug.keystore from DEBUG_KEYSTORE_BASE64 secret"
-          elif [ -f debug.keystore ]; then
-            echo "Using committed debug.keystore"
-          elif [ -f debug.keystore.base64 ]; then
+            echo "Restored debug.keystore from DEBUG_KEYSTORE_BASE64 secret override"
+          elif [ -f "signing/art-care.keystore" ]; then
+            cp "signing/art-care.keystore" debug.keystore
+            echo "Using repository signing/art-care.keystore for deterministic APK updates."
+          elif [ -f "debug.keystore" ]; then
+            echo "Using existing debug.keystore"
+          elif [ -f "debug.keystore.base64" ]; then
             tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
             echo "Restored debug.keystore from debug.keystore.base64"
           else
-            echo "::error::Missing DEBUG_KEYSTORE_BASE64 secret (and no debug.keystore file found in repo)! Refusing to generate a random key because random keys cause 'package conflicts with an existing package' on every update. Add DEBUG_KEYSTORE_BASE64 in GitHub Repo -> Settings -> Secrets and variables -> Actions."
+            echo "::error::No signing/art-care.keystore or DEBUG_KEYSTORE_BASE64 secret found!"
             exit 1
           fi
           if [ ! -s debug.keystore ]; then
-            echo "::error::Decoded debug.keystore is empty. Check DEBUG_KEYSTORE_BASE64 secret value."
+            echo "::error::Decoded debug.keystore is empty."
             exit 1
           fi
-          FP=$(keytool -list -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1|SHA256")
+          FP=$(keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA256:")
           echo "$FP"
           {
             echo "### Signing Certificate"
@@ -86,11 +89,19 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.name }}
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Rename APK for GitHub Release
+      - name: Rename and verify APK signature
         run: |
           SRC_APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
           mkdir -p dist
-          cp "$SRC_APK" "dist/${{ steps.version.outputs.apk }}"
+          DST_APK="dist/${{ steps.version.outputs.apk }}"
+          cp "$SRC_APK" "$DST_APK"
+          echo "=== Verifying APK Signature with Android apksigner ==="
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose --print-certs "$DST_APK"
+          else
+            keytool -printcert -jarfile "$DST_APK" | grep -E "Owner:|SHA256:" || true
+          fi
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
