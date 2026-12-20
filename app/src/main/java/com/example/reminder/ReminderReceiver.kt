@@ -3,10 +3,11 @@ package com.example.reminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import com.example.ArtCareApplication
 import com.example.data.DateKey
 import com.example.data.DoseStatus
-import com.example.voice.VoiceReminderManager
+import com.example.voice.ReminderToneManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -17,12 +18,21 @@ class ReminderReceiver : BroadcastReceiver() {
         val app = context.applicationContext as ArtCareApplication
         val isSnoozed = intent.getBooleanExtra(NotificationHelper.EXTRA_SNOOZED, false)
 
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val wakeLock = powerManager?.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            "artcare:reminder_wake"
+        )?.apply {
+            setReferenceCounted(false)
+            acquire(15_000L)
+        }
+
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val settings = app.settingsRepository.getCurrentSettings()
                 if (!settings.isReminderEnabled && !isSnoozed) return@launch
 
-                // Always keep tomorrow's daily alarm chained
+                // Always keep tomorrow's daily alarm chained even when app is closed
                 if (!isSnoozed && settings.isReminderEnabled) {
                     AlarmScheduler.scheduleDailyReminder(
                         context,
@@ -41,12 +51,17 @@ class ReminderReceiver : BroadcastReceiver() {
                         isRepost = false
                     )
                     if (settings.soundEnabled) {
-                        com.example.voice.ReminderToneManager.getInstance(context).playReminderTone(
+                        ReminderToneManager.getInstance(context).playReminderTone(
                             settings.selectedToneUri
                         )
                     }
                 }
             } finally {
+                try {
+                    if (wakeLock?.isHeld == true) wakeLock.release()
+                } catch (_: Exception) {
+                    // Safe ignore
+                }
                 pendingResult.finish()
             }
         }

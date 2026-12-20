@@ -1,7 +1,6 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -32,8 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * Refined modern tactile button with crisp rounded rectangle silhouette (16.dp),
- * soft top-to-bottom depth gradient, subtle shadow elevation, and smooth hover/press scale.
+ * Clean flat-modern Material 3 primary button: solid theme color, 14.dp corners,
+ * zero white sheen border, crisp ripple, and subtle interactive elevation.
  */
 @Composable
 fun ArtPrimaryButton(
@@ -49,46 +47,36 @@ fun ArtPrimaryButton(
     testTag: String? = null
 ) {
     val hover = rememberHoverPressState(
-        baseElevation = 4.dp,
-        hoverElevation = 8.dp,
-        hoverScale = 1.01f,
-        pressScale = 0.97f
+        baseElevation = 1.dp,
+        hoverElevation = 3.dp,
+        hoverScale = 1.008f,
+        pressScale = 0.98f
     )
-    val shape = RoundedCornerShape(16.dp)
-    val activeTop = if (enabled) {
-        containerColor.copy(alpha = 0.92f)
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    val activeBottom = if (enabled) {
-        containerColor
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
+    val shape = RoundedCornerShape(14.dp)
+    val effectiveBg = if (enabled) containerColor else MaterialTheme.colorScheme.surfaceVariant
     val effectiveFg = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
 
     Surface(
         modifier = modifier
             .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
-            .heightIn(min = 52.dp)
+            .heightIn(min = 50.dp)
             .hoverScaleAndCursor(hover)
             .clip(shape)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
         shape = shape,
-        color = Color.Transparent,
-        shadowElevation = if (enabled) hover.elevation else 0.dp,
-        border = if (enabled) BorderStroke(0.5.dp, Color.White.copy(alpha = 0.22f)) else null
+        color = effectiveBg,
+        contentColor = effectiveFg,
+        shadowElevation = if (enabled) hover.elevation else 0.dp
     ) {
         Box(
             modifier = Modifier
-                .background(Brush.verticalGradient(colors = listOf(activeTop, activeBottom)))
                 .clickable(
                     enabled = enabled && !isLoading,
                     interactionSource = hover.interactionSource,
-                    indication = ripple(color = contentColor),
+                    indication = ripple(color = effectiveFg),
                     onClick = onClick
                 )
-                .padding(horizontal = 20.dp, vertical = 13.dp),
+                .padding(horizontal = 18.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
             Row(
@@ -107,13 +95,13 @@ fun ArtPrimaryButton(
                         imageVector = icon,
                         contentDescription = null,
                         tint = effectiveFg,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Text(
                     text = text,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.labelLarge,
                     color = effectiveFg,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -125,8 +113,8 @@ fun ArtPrimaryButton(
 }
 
 /**
- * Clean secondary tonal button with matching 16.dp geometry, high-contrast ink,
- * and subtle hairline stroke for crisp clarity on light and dark themes.
+ * Clean tonal Material 3 secondary button matched to the active theme palette
+ * (primaryContainer / onPrimaryContainer), with matching 14.dp geometry.
  */
 @Composable
 fun ArtSecondaryButton(
@@ -135,20 +123,26 @@ fun ArtSecondaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    borderColor: Color = MaterialTheme.colorScheme.outline,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    borderColor: Color = Color.Transparent,
     fullWidth: Boolean = true,
     testTag: String? = null
 ) {
     val hover = rememberHoverPressState(
         baseElevation = 0.dp,
-        hoverElevation = 2.dp,
-        hoverScale = 1.01f,
-        pressScale = 0.97f
+        hoverElevation = 1.dp,
+        hoverScale = 1.008f,
+        pressScale = 0.98f
     )
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(14.dp)
+    val effectiveBg = if (enabled) containerColor else MaterialTheme.colorScheme.surfaceVariant
     val effectiveFg = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
+    val effectiveBorder = if (enabled && borderColor != Color.Transparent) {
+        BorderStroke(1.dp, borderColor)
+    } else {
+        null
+    }
 
     Surface(
         modifier = modifier
@@ -158,15 +152,16 @@ fun ArtSecondaryButton(
             .clip(shape)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
         shape = shape,
-        color = if (enabled) containerColor else MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.2.dp, if (enabled) borderColor else MaterialTheme.colorScheme.outlineVariant)
+        color = effectiveBg,
+        contentColor = effectiveFg,
+        border = effectiveBorder
     ) {
         Box(
             modifier = Modifier
                 .clickable(
                     enabled = enabled,
                     interactionSource = hover.interactionSource,
-                    indication = ripple(color = contentColor),
+                    indication = ripple(color = effectiveFg),
                     onClick = onClick
                 )
                 .padding(horizontal = 16.dp, vertical = 11.dp),
@@ -189,7 +184,7 @@ fun ArtSecondaryButton(
                     text = text,
                     style = MaterialTheme.typography.labelLarge,
                     color = effectiveFg,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

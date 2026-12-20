@@ -17,12 +17,10 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -181,12 +179,6 @@ fun DayDetailSheet(
                 ArtPrimaryButton(
                     text = strings.dayDetailSave,
                     icon = Icons.Rounded.CheckCircle,
-                    containerColor = if (selectedStatus == DoseStatus.TAKEN) statusColors.takenFg else MaterialTheme.colorScheme.primary,
-                    contentColor = if (selectedStatus == DoseStatus.TAKEN && statusColors.takenFg.luminance() > 0.45f) {
-                        Color(0xFF062619)
-                    } else {
-                        Color.White
-                    },
                     onClick = { onSave(selectedStatus, noteText) },
                     testTag = "sheet_save_button"
                 )

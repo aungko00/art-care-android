@@ -171,8 +171,8 @@ fun SettingsToneTabContent(
                     text = if (isSelectedPlaying) upgradeStrings.toneTestStopButton else upgradeStrings.toneTestPlayButton,
                     icon = if (isSelectedPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
                     onClick = onPreviewSelectedTone,
-                    containerColor = if (isSelectedPlaying) status.missedFg else MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    containerColor = if (isSelectedPlaying) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    contentColor = if (isSelectedPlaying) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
                     testTag = "preview_selected_tone_button"
                 )
             }

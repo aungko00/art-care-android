@@ -5,12 +5,14 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.example.MainActivity
 import java.util.Calendar
 
 object AlarmScheduler {
 
     private const val REQ_DAILY = 2001
     private const val REQ_SNOOZE = 2002
+    private const val REQ_SHOW_CLOCK = 2003
 
     fun canScheduleExactAlarms(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -49,7 +51,7 @@ object AlarmScheduler {
             }
         }
 
-        scheduleExactOrFallback(am, trigger.timeInMillis, pi)
+        scheduleReliableAlarm(context, am, trigger.timeInMillis, pi)
     }
 
     fun scheduleSnooze(context: Context, snoozeMinutes: Int) {
@@ -65,7 +67,7 @@ object AlarmScheduler {
         )
 
         val triggerAt = System.currentTimeMillis() + (snoozeMinutes.coerceAtLeast(1) * 60_000L)
-        scheduleExactOrFallback(am, triggerAt, pi)
+        scheduleReliableAlarm(context, am, triggerAt, pi)
     }
 
     fun cancelSnooze(context: Context) {
@@ -100,24 +102,39 @@ object AlarmScheduler {
         }
     }
 
-    private fun scheduleExactOrFallback(
+    /**
+     * Uses AlarmManager.setAlarmClock when exact alarm permission is granted so
+     * daily reminders fire on time even when the app is closed, swiped away, or in Doze.
+     * Falls back cleanly to setExactAndAllowWhileIdle / setAndAllowWhileIdle.
+     */
+    private fun scheduleReliableAlarm(
+        context: Context,
         am: AlarmManager,
         triggerAtMillis: Long,
         pendingIntent: PendingIntent
     ) {
+        val canExact = canScheduleExactAlarms(context)
         try {
-            val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                am.canScheduleExactAlarms()
-            } else {
-                true
-            }
             if (canExact) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+                val showIntent = PendingIntent.getActivity(
+                    context,
+                    REQ_SHOW_CLOCK,
+                    Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    },
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                val info = AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent)
+                am.setAlarmClock(info, pendingIntent)
             } else {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
             }
         } catch (_: SecurityException) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+            try {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+            } catch (_: SecurityException) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+            }
         }
     }
 }

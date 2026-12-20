@@ -278,8 +278,6 @@ fun SettingsScreen(
                                             text = strings.settingsTestNotification,
                                             icon = Icons.Rounded.NotificationsActive,
                                             onClick = onSendTestNotification,
-                                            contentColor = MaterialTheme.colorScheme.primary,
-                                            borderColor = MaterialTheme.colorScheme.primary,
                                             testTag = "send_test_notification_button"
                                         )
                                     }

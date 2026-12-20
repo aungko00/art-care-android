@@ -23,13 +23,10 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -173,7 +170,7 @@ fun UpdateAvailableDialog(
                                 text = release.tagName,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = status.takenFg
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -252,7 +249,7 @@ fun UpdateAvailableDialog(
                                 .fillMaxWidth()
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(50)),
-                            color = status.takenFg,
+                            color = MaterialTheme.colorScheme.primary,
                             trackColor = MaterialTheme.colorScheme.surfaceVariant,
                             strokeCap = StrokeCap.Round
                         )
@@ -263,7 +260,7 @@ fun UpdateAvailableDialog(
                             Text(
                                 text = "${upgradeStrings.updateDownloading} ${downloadProgress.percent.localizeDigits(language)}%",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = status.takenFg,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(

@@ -19,9 +19,6 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,7 +67,7 @@ fun SettingsUpdatesTabContent(
                 Icon(
                     imageVector = Icons.Rounded.Download,
                     contentDescription = null,
-                    tint = status.takenFg,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
@@ -85,7 +81,7 @@ fun SettingsUpdatesTabContent(
                 text = "v${AppUpdateManager.currentVersionName}",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = status.takenFg
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -120,8 +116,6 @@ fun SettingsUpdatesTabContent(
                     isLoading = isChecking,
                     enabled = !isChecking,
                     onClick = onCheckUpdates,
-                    containerColor = status.takenFg,
-                    contentColor = if (status.takenFg.luminance() > 0.45f) androidx.compose.ui.graphics.Color(0xFF062619) else androidx.compose.ui.graphics.Color.White,
                     testTag = "check_updates_button"
                 )
             }
@@ -235,14 +229,13 @@ private fun ReleaseHistoryAccordionCard(
                         )
                         if (isCurrent) {
                             Surface(
-                                shape = RoundedCornerShape(50),
-                                color = status.takenBg,
-                                border = BorderStroke(1.dp, status.takenBorder)
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
                                     text = currentBadge,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = status.takenFg,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )

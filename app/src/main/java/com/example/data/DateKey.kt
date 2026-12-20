@@ -123,7 +123,16 @@ data class DateKey(
             language: AppLanguage = AppLanguage.MYANMAR
         ): String {
             val extras = extraStringsFor(language)
-            val period = if (hour < 12) extras.am else extras.pm
+            val period = if (language == AppLanguage.MYANMAR) {
+                when (hour) {
+                    in 5..11 -> "မနက်"
+                    in 12..15 -> "နေ့လယ်"
+                    in 16..18 -> "ညနေ"
+                    else -> "ည"
+                }
+            } else {
+                if (hour < 12) extras.am else extras.pm
+            }
             val h12 = when {
                 hour == 0 -> 12
                 hour > 12 -> hour - 12
@@ -131,7 +140,10 @@ data class DateKey(
             }
             val numeric = String.format(Locale.US, "%d:%02d", h12, minute).localizeDigits(language)
             return when (language) {
-                AppLanguage.CHINESE, AppLanguage.JAPANESE, AppLanguage.KOREAN -> "$period $numeric"
+                AppLanguage.MYANMAR,
+                AppLanguage.CHINESE,
+                AppLanguage.JAPANESE,
+                AppLanguage.KOREAN -> "$period $numeric"
                 else -> "$numeric $period"
             }
         }
