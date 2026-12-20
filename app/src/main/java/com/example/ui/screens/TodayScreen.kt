@@ -317,10 +317,10 @@ private fun HeroDoseCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("today_hero_card"),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(26.dp),
         color = if (isTaken) status.takenBg else MaterialTheme.colorScheme.surface,
-        border = if (isTaken) BorderStroke(1.8.dp, status.takenBorder) else null,
-        shadowElevation = 4.dp,
+        border = if (isTaken) BorderStroke(1.dp, status.takenBorder.copy(alpha = 0.7f)) else null,
+        shadowElevation = 3.dp,
         tonalElevation = 1.dp
     ) {
         Box(
@@ -331,7 +331,7 @@ private fun HeroDoseCard(
                         colors = if (isTaken) {
                             listOf(
                                 status.takenBg,
-                                status.takenBg.copy(alpha = 0.72f)
+                                status.takenBg.copy(alpha = 0.78f)
                             )
                         } else {
                             listOf(
@@ -345,33 +345,47 @@ private fun HeroDoseCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Subtle pill chips row (borderless)
+                // Compact balanced header row (no dead gap above the time!)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Medication,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(19.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (isTaken) status.takenFg.copy(alpha = 0.16f)
+                                    else MaterialTheme.colorScheme.primaryContainer
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Medication,
+                                contentDescription = null,
+                                tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                        Text(
+                            text = strings.scheduledAtPrefix,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
 
                     val onTakenSolid = if (status.takenFg.luminance() > 0.45f) Color(0xFF062619) else Color.White
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = if (isTaken) status.takenFg else status.pendingBg,
                         modifier = Modifier.testTag("today_status_badge")
                     ) {
@@ -385,55 +399,83 @@ private fun HeroDoseCard(
                     }
                 }
 
-                // Clean open typography for dose time (NO boxy card wrapping it!)
-                Row(
+                // Sleek unified dose-time display panel (squircle 20.dp, zero wasted top whitespace)
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (isTaken) {
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .clickable(onClick = onEditTime)
-                        .padding(vertical = 4.dp)
-                        .testTag("today_time_edit_button"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .testTag("today_time_edit_button")
                 ) {
-                    Text(
-                        text = formattedTime,
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (isTaken) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primaryContainer
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Edit,
-                                contentDescription = extras.tapToChangeTime,
+                                imageVector = Icons.Rounded.Alarm,
+                                contentDescription = null,
                                 tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(26.dp)
                             )
                             Text(
-                                text = extras.tapToChangeTime,
-                                style = MaterialTheme.typography.labelMedium,
+                                text = formattedTime,
+                                style = MaterialTheme.typography.displayLarge.copy(fontSize = 32.sp),
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
                                 maxLines = 1
                             )
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isTaken) {
+                                status.takenBg
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Edit,
+                                    contentDescription = extras.tapToChangeTime,
+                                    tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = extras.tapToChangeTime,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }
 
-                // Sleek Full-Pill Action Button <-> Soft Confirmation Row
+                // Action Area: Confirm Button <-> Stacked Full-Width Confirmed Card
                 AnimatedContent(
                     targetState = isTaken,
                     transitionSpec = {
-                        (fadeIn() + scaleIn(initialScale = 0.95f)) togetherWith fadeOut()
+                        (fadeIn() + scaleIn(initialScale = 0.96f)) togetherWith fadeOut()
                     },
                     label = "dose_action_transition"
                 ) { taken ->
@@ -443,67 +485,90 @@ private fun HeroDoseCard(
                         }
                         val onTakenSolid = if (status.takenFg.luminance() > 0.45f) Color(0xFF062619) else Color.White
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(22.dp),
                             color = status.takenFg,
-                            shadowElevation = 3.dp,
+                            shadowElevation = 2.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.CheckCircle,
-                                    contentDescription = null,
-                                    tint = onTakenSolid,
-                                    modifier = Modifier.size(26.dp)
-                                )
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = strings.doseConfirmedTitle,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = onTakenSolid,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = if (confirmedTime != null) {
-                                            "${strings.confirmedAtLabel}: $confirmedTime"
-                                        } else {
-                                            strings.doseConfirmedSubtitle
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = onTakenSolid.copy(alpha = 0.90f),
-                                        fontWeight = FontWeight.Medium
-                                    )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(onTakenSolid.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = null,
+                                            tint = onTakenSolid,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Text(
+                                            text = strings.doseConfirmedTitle,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = onTakenSolid,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2
+                                        )
+                                        Text(
+                                            text = if (confirmedTime != null) {
+                                                "${strings.confirmedAtLabel}: $confirmedTime"
+                                            } else {
+                                                strings.doseConfirmedSubtitle
+                                            },
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = onTakenSolid.copy(alpha = 0.90f),
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
                                 }
+
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(16.dp),
                                     color = onTakenSolid.copy(alpha = 0.16f),
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(16.dp))
                                         .clickable(onClick = onUndoToday)
                                         .heightIn(min = 48.dp)
                                         .testTag("undo_today_button")
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 11.dp),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        horizontalArrangement = Arrangement.Center
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Replay,
                                             contentDescription = null,
                                             tint = onTakenSolid,
-                                            modifier = Modifier.size(16.dp)
+                                            modifier = Modifier.size(18.dp)
                                         )
+                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = strings.undoDoseButton,
-                                            style = MaterialTheme.typography.labelMedium,
+                                            style = MaterialTheme.typography.labelLarge,
                                             color = onTakenSolid,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1
                                         )
                                     }
                                 }

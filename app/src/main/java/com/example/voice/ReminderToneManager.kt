@@ -153,16 +153,17 @@ class ReminderToneManager private constructor(private val appContext: Context) {
         )
     }
 
-    fun playReminderTone(savedUriString: String) {
+    fun playReminderTone(savedUriString: String, loop: Boolean = false) {
         val uri = resolveEffectiveUri(savedUriString) ?: return
         playInternal(
             uriString = uri.toString(),
             isAlarm = true,
-            activeKey = uri.toString()
+            activeKey = uri.toString(),
+            loop = loop
         )
     }
 
-    private fun playInternal(uriString: String, isAlarm: Boolean, activeKey: String) {
+    private fun playInternal(uriString: String, isAlarm: Boolean, activeKey: String, loop: Boolean = false) {
         stop()
         val uri = resolveEffectiveUri(uriString) ?: return
         try {
@@ -174,9 +175,11 @@ class ReminderToneManager private constructor(private val appContext: Context) {
                         .build()
                 )
                 setDataSource(appContext, uri)
-                isLooping = false
-                setOnCompletionListener {
-                    stop()
+                isLooping = loop
+                if (!loop) {
+                    setOnCompletionListener {
+                        stop()
+                    }
                 }
                 setOnErrorListener { _, _, _ ->
                     stop()
@@ -190,7 +193,12 @@ class ReminderToneManager private constructor(private val appContext: Context) {
         } catch (_: Exception) {
             // Fallback to Ringtone API if MediaPlayer rejects a provider URI
             try {
-                RingtoneManager.getRingtone(appContext, uri)?.play()
+                RingtoneManager.getRingtone(appContext, uri)?.apply {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                        isLooping = loop
+                    }
+                    play()
+                }
             } catch (_: Exception) {
                 // Safe ignore
             }

@@ -279,8 +279,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
 
     fun confirmTodayTaken() {
         viewModelScope.launch {
-            toneManager.stop()
-            voiceManager.stop()
+            com.example.reminder.ReminderAlertController.stopAlert(app)
             val settings = settingsRepo.getCurrentSettings()
             val today = DateKey.today()
             doseRepo.markTaken(
@@ -331,7 +330,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 note = note
             )
             if (date == DateKey.today() && status == DoseStatus.TAKEN) {
-                voiceManager.stop()
+                com.example.reminder.ReminderAlertController.stopAlert(app)
                 AlarmScheduler.cancelSnooze(app)
                 NotificationHelper.cancelReminder(app)
                 if (settings.isReminderEnabled) {
@@ -460,8 +459,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     updated.reminderMinute
                 )
             } else {
-                toneManager.stop()
-                voiceManager.stop()
+                com.example.reminder.ReminderAlertController.stopAlert(app)
                 AlarmScheduler.cancelAll(app)
                 NotificationHelper.cancelReminder(app)
             }
@@ -509,8 +507,11 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 isTest = true,
                 isRepost = false
             )
-            if (settings.soundEnabled) {
-                toneManager.playReminderTone(settings.selectedToneUri)
+            com.example.reminder.ReminderAlertController.startAlert(app, settings)
+            try {
+                app.startActivity(NotificationHelper.buildAlertActivityIntent(app, isTest = true))
+            } catch (_: Exception) {
+                // Gracefully rely on persistent heads-up notification
             }
             refreshClockAndPermissions()
             _toastMessage.emit(stringsFor(settings.language).settingsTestNotificationSent)

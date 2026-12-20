@@ -50,11 +50,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         isTest = false,
                         isRepost = false
                     )
-                    if (settings.soundEnabled) {
-                        ReminderToneManager.getInstance(context).playReminderTone(
-                            settings.selectedToneUri
-                        )
-                    }
+                    ReminderAlertController.startAlert(context, settings)
                 }
             } finally {
                 try {

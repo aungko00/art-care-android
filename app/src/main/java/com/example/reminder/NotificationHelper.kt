@@ -10,11 +10,13 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
+import com.example.data.DateKey
 import com.example.data.UserSettings
 import com.example.i18n.localizeDigits
 import com.example.i18n.stringsFor
@@ -22,10 +24,10 @@ import com.example.i18n.stringsFor
 object NotificationHelper {
 
     const val NOTIFICATION_ID = 4102
-    const val CHANNEL_SOUND_VIB = "art_care_reminder_sv_v1"
-    const val CHANNEL_VIB_ONLY = "art_care_reminder_v_v1"
-    const val CHANNEL_SOUND_ONLY = "art_care_reminder_s_v1"
-    const val CHANNEL_QUIET = "art_care_reminder_q_v1"
+    const val CHANNEL_SOUND_VIB = "art_care_reminder_sv_v2"
+    const val CHANNEL_VIB_ONLY = "art_care_reminder_v_v2"
+    const val CHANNEL_SOUND_ONLY = "art_care_reminder_s_v2"
+    const val CHANNEL_QUIET = "art_care_reminder_q_v2"
 
     const val ACTION_CONFIRM_TAKEN = "com.example.action.CONFIRM_TAKEN"
     const val ACTION_SNOOZE = "com.example.action.SNOOZE"
@@ -78,7 +80,7 @@ object NotificationHelper {
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
                 enableVibration(vib)
                 if (vib) {
-                    vibrationPattern = longArrayOf(0, 350, 200, 350)
+                    vibrationPattern = longArrayOf(0, 650, 350, 650, 900)
                 }
                 if (sound) {
                     setSound(alarmUri, audioAttributes)
@@ -89,6 +91,15 @@ object NotificationHelper {
                 setShowBadge(true)
             }
             manager.createNotificationChannel(channel)
+        }
+    }
+
+    fun buildAlertActivityIntent(context: Context, isTest: Boolean): Intent {
+        return Intent(context, ReminderAlertActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_IS_TEST, isTest)
         }
     }
 
@@ -104,6 +115,11 @@ object NotificationHelper {
 
         val strings = stringsFor(settings.language)
         val channelId = channelIdFor(settings.soundEnabled, settings.vibrationEnabled)
+        val formattedTime = DateKey.formatTime12(
+            settings.reminderHour,
+            settings.reminderMinute,
+            settings.language
+        )
 
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -112,6 +128,13 @@ object NotificationHelper {
             context,
             100,
             openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val fullScreenPendingIntent = PendingIntent.getActivity(
+            context,
+            104,
+            buildAlertActivityIntent(context, isTest),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -148,11 +171,28 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val medPrefix = settings.medicationLabel.trim().ifEmpty { "ART" }
         val bodyText = if (isSnoozedBanner) {
-            "$medPrefix · ${strings.toastSnoozed}"
+            strings.toastSnoozed
         } else {
-            "$medPrefix · ${strings.notifBody}"
+            strings.notifBody
+        }
+        val snoozeLabel = "${strings.notifActionSnooze} (${settings.snoozeMinutes.localizeDigits(settings.language)} ${strings.settingsMinutesUnit})"
+
+        val compactViews = RemoteViews(context.packageName, R.layout.notification_reminder_compact).apply {
+            setTextViewText(R.id.notif_title, strings.notifTitle)
+            setTextViewText(R.id.notif_time_badge, formattedTime)
+            setTextViewText(R.id.notif_body, bodyText)
+        }
+
+        val expandedViews = RemoteViews(context.packageName, R.layout.notification_reminder_expanded).apply {
+            setTextViewText(R.id.notif_app_label, strings.appTitle)
+            setTextViewText(R.id.notif_title, strings.notifTitle)
+            setTextViewText(R.id.notif_time_badge, formattedTime)
+            setTextViewText(R.id.notif_body, bodyText)
+            setTextViewText(R.id.notif_btn_confirm, strings.notifActionTaken)
+            setTextViewText(R.id.notif_btn_snooze, snoozeLabel)
+            setOnClickPendingIntent(R.id.notif_btn_confirm, confirmPendingIntent)
+            setOnClickPendingIntent(R.id.notif_btn_snooze, snoozePendingIntent)
         }
 
         val largeIconBitmap = try {
@@ -161,39 +201,39 @@ object NotificationHelper {
             null
         }
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_medication)
             .setLargeIcon(largeIconBitmap)
             .setColor(settings.themeMode.notifAccentArgb)
             .setContentTitle(strings.notifTitle)
             .setContentText(bodyText)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
             .setSubText(strings.appTitle)
+            .setCustomContentView(compactViews)
+            .setCustomBigContentView(expandedViews)
+            .setCustomHeadsUpContentView(expandedViews)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(isRepost || isSnoozedBanner)
             .setSilent(isRepost || isSnoozedBanner)
-            .setContentIntent(contentPendingIntent)
+            .setContentIntent(if (isSnoozedBanner) contentPendingIntent else fullScreenPendingIntent)
             .setDeleteIntent(deletePendingIntent)
-            .addAction(
-                R.drawable.ic_stat_medication,
-                strings.notifActionTaken,
-                confirmPendingIntent
-            )
-            .addAction(
-                android.R.drawable.ic_menu_recent_history,
-                "${strings.notifActionSnooze} (${settings.snoozeMinutes.localizeDigits(settings.language)} ${strings.settingsMinutesUnit})",
-                snoozePendingIntent
-            )
-            .build()
 
-        // Ensure ongoing / no-clear flag is set at the OS level
+        if (!isRepost && !isSnoozedBanner) {
+            builder.setFullScreenIntent(fullScreenPendingIntent, true)
+        }
+
+        val notification = builder.build()
+
+        // Ensure ongoing / no-clear flags (and FLAG_INSISTENT when actively alerting)
         notification.flags = notification.flags or
             NotificationCompat.FLAG_ONGOING_EVENT or
             NotificationCompat.FLAG_NO_CLEAR
+        if (!isRepost && !isSnoozedBanner) {
+            notification.flags = notification.flags or NotificationCompat.FLAG_INSISTENT
+        }
 
         try {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
