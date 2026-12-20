@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 enum class AppTab {
     TODAY,
@@ -39,11 +40,13 @@ data class ArtCareUiState(
     val settings: UserSettings = UserSettings(),
     val recordsByDate: Map<String, DoseRecord> = emptyMap(),
     val today: DateKey = DateKey.today(),
+    val currentHour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
     val visibleYear: Int = DateKey.today().year,
     val visibleMonth: Int = DateKey.today().month,
     val selectedSheetDate: DateKey? = null,
     val hasNotificationPermission: Boolean = true,
     val canScheduleExactAlarms: Boolean = true,
+    val isActiveNotificationShowing: Boolean = false,
     val currentStreak: Int = 0,
     val adherence30Days: Int? = null,
     val monthStats: MonthStats = MonthStats(),
@@ -62,7 +65,10 @@ private data class LocalNavState(
     val visibleMonth: Int = DateKey.today().month,
     val selectedSheetDate: DateKey? = null,
     val hasNotificationPermission: Boolean = true,
-    val canScheduleExactAlarms: Boolean = true
+    val canScheduleExactAlarms: Boolean = true,
+    val isActiveNotificationShowing: Boolean = false,
+    val currentHour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+    val todaySnapshot: DateKey = DateKey.today()
 )
 
 class MedicationViewModel(application: Application) : AndroidViewModel(application) {
@@ -74,7 +80,10 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
     private val navState = MutableStateFlow(
         LocalNavState(
             hasNotificationPermission = NotificationHelper.hasNotificationPermission(application),
-            canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(application)
+            canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(application),
+            isActiveNotificationShowing = safeIsNotificationActive(application),
+            currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+            todaySnapshot = DateKey.today()
         )
     )
 
@@ -86,7 +95,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         settingsRepo.settingsFlow,
         navState
     ) { records, settings, nav ->
-        val today = DateKey.today()
+        val today = nav.todaySnapshot
         val map = records.associateBy { it.dateKey }
         val streak = computeStreak(map, today)
         val adherence30 = computeRollingAdherence(map, today, days = 30)
@@ -98,11 +107,13 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
             settings = settings,
             recordsByDate = map,
             today = today,
+            currentHour = nav.currentHour,
             visibleYear = nav.visibleYear,
             visibleMonth = nav.visibleMonth,
             selectedSheetDate = nav.selectedSheetDate,
             hasNotificationPermission = nav.hasNotificationPermission,
             canScheduleExactAlarms = nav.canScheduleExactAlarms,
+            isActiveNotificationShowing = nav.isActiveNotificationShowing,
             currentStreak = streak,
             adherence30Days = adherence30,
             monthStats = monthStats,
@@ -114,6 +125,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         initialValue = ArtCareUiState(
             hasNotificationPermission = NotificationHelper.hasNotificationPermission(application),
             canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(application),
+            isActiveNotificationShowing = safeIsNotificationActive(application),
             last7Days = (-6..0).map { DateKey.today().plusDays(it) }
         )
     )
@@ -132,11 +144,25 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun refreshPermissions() {
+    fun refreshClockAndPermissions() {
         navState.value = navState.value.copy(
             hasNotificationPermission = NotificationHelper.hasNotificationPermission(app),
-            canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(app)
+            canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(app),
+            isActiveNotificationShowing = safeIsNotificationActive(app),
+            currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+            todaySnapshot = DateKey.today()
         )
+    }
+
+    fun refreshClockOnly() {
+        val nowHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        val nowToday = DateKey.today()
+        if (nowHour != navState.value.currentHour || nowToday != navState.value.todaySnapshot) {
+            navState.value = navState.value.copy(
+                currentHour = nowHour,
+                todaySnapshot = nowToday
+            )
+        }
     }
 
     fun selectTab(tab: AppTab) {
@@ -186,6 +212,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     forceTomorrow = true
                 )
             }
+            refreshClockAndPermissions()
             _toastMessage.emit(stringsFor(settings.language).toastDoseSaved)
         }
     }
@@ -201,6 +228,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     settings.reminderMinute
                 )
             }
+            refreshClockAndPermissions()
             _toastMessage.emit(stringsFor(settings.language).toastDoseUndone)
         }
     }
@@ -227,6 +255,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     )
                 }
             }
+            refreshClockAndPermissions()
             closeDaySheet()
             _toastMessage.emit(stringsFor(settings.language).toastNoteSaved)
         }
@@ -236,6 +265,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             val settings = settingsRepo.getCurrentSettings()
             doseRepo.deleteRecord(date.key)
+            refreshClockAndPermissions()
             closeDaySheet()
             _toastMessage.emit(stringsFor(settings.language).toastDoseUndone)
         }
@@ -246,7 +276,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
             settingsRepo.setLanguage(language)
             val updated = settingsRepo.getCurrentSettings()
             NotificationHelper.ensureChannels(app, updated)
-            if (NotificationHelper.isReminderCurrentlyActive(app)) {
+            if (safeIsNotificationActive(app)) {
                 NotificationHelper.showPersistentReminder(
                     context = app,
                     settings = updated,
@@ -282,6 +312,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 AlarmScheduler.cancelAll(app)
                 NotificationHelper.cancelReminder(app)
             }
+            refreshClockAndPermissions()
         }
     }
 
@@ -315,7 +346,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             val settings = settingsRepo.getCurrentSettings()
             if (!NotificationHelper.hasNotificationPermission(app)) {
-                refreshPermissions()
+                refreshClockAndPermissions()
                 _toastMessage.emit(stringsFor(settings.language).permissionTitle)
                 return@launch
             }
@@ -325,6 +356,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 isTest = true,
                 isRepost = false
             )
+            refreshClockAndPermissions()
             _toastMessage.emit(stringsFor(settings.language).settingsTestNotificationSent)
         }
     }
@@ -333,7 +365,16 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             val settings = settingsRepo.getCurrentSettings()
             doseRepo.clearAll()
+            refreshClockAndPermissions()
             _toastMessage.emit(stringsFor(settings.language).toastDataCleared)
+        }
+    }
+
+    private fun safeIsNotificationActive(appCtx: Application): Boolean {
+        return try {
+            NotificationHelper.isReminderCurrentlyActive(appCtx)
+        } catch (_: Exception) {
+            false
         }
     }
 

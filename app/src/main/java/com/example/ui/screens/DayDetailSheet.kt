@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.DateKey
 import com.example.data.DoseRecord
 import com.example.data.DoseStatus
+import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
 import com.example.ui.components.hoverScaleAndCursor
 import com.example.ui.components.rememberHoverPressState
@@ -54,6 +54,7 @@ import com.example.ui.theme.statusColors
 fun DayDetailSheet(
     dateKey: DateKey,
     today: DateKey,
+    language: AppLanguage,
     existingRecord: DoseRecord?,
     onSave: (DoseStatus, String) -> Unit,
     onDelete: () -> Unit,
@@ -86,7 +87,7 @@ fun DayDetailSheet(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = dateKey.formatReadable(strings),
+                    text = dateKey.formatReadable(strings, language),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -103,7 +104,7 @@ fun DayDetailSheet(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "${strings.confirmedAtLabel}: ${DateKey.formatMillisTime(millis)}",
+                            text = "${strings.confirmedAtLabel}: ${DateKey.formatMillisTime(millis, language)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = statusColors.takenFg,
                             fontWeight = FontWeight.Medium

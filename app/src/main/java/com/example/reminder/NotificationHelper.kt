@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
 import com.example.data.UserSettings
+import com.example.i18n.localizeDigits
 import com.example.i18n.stringsFor
 
 object NotificationHelper {
@@ -177,7 +178,7 @@ object NotificationHelper {
             )
             .addAction(
                 android.R.drawable.ic_menu_recent_history,
-                "${strings.notifActionSnooze} (${settings.snoozeMinutes}m)",
+                "${strings.notifActionSnooze} (${settings.snoozeMinutes.localizeDigits(settings.language)} ${strings.settingsMinutesUnit})",
                 snoozePendingIntent
             )
             .build()

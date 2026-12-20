@@ -21,21 +21,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,8 +47,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -62,12 +63,15 @@ import androidx.compose.ui.unit.dp
 import com.example.data.DateKey
 import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.i18n.extraStringsFor
+import com.example.i18n.localizeDigits
 import com.example.ui.ArtCareUiState
+import com.example.ui.components.DoseTimePickerDialog
 import com.example.ui.components.LanguageDropdownButton
 import com.example.ui.components.hoverScaleAndCursor
 import com.example.ui.components.rememberHoverPressState
+import com.example.ui.theme.statusColors
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     state: ArtCareUiState,
@@ -79,10 +83,16 @@ fun SettingsScreen(
     onUpdateSnooze: (Int) -> Unit,
     onSendTestNotification: () -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
+    onRequestNotificationPermission: () -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
     onClearAllRecords: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
+    val language = state.settings.language
+    val extras = remember(language) { extraStringsFor(language) }
+    val status = MaterialTheme.statusColors
+
     var showTimePicker by remember { mutableStateOf(false) }
     var showLabelDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -109,11 +119,12 @@ fun SettingsScreen(
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsClickableRow(
-                        icon = Icons.Rounded.Alarm,
+                        icon = Icons.Rounded.Schedule,
                         title = strings.settingsReminderTime,
                         valueText = DateKey.formatTime12(
                             state.settings.reminderHour,
-                            state.settings.reminderMinute
+                            state.settings.reminderMinute,
+                            language
                         ),
                         onClick = { showTimePicker = true },
                         testTag = "settings_time_row"
@@ -190,7 +201,7 @@ fun SettingsScreen(
                         SettingsClickableRow(
                             icon = Icons.Rounded.Snooze,
                             title = strings.settingsSnooze,
-                            valueText = "${state.settings.snoozeMinutes} ${strings.settingsMinutesUnit}",
+                            valueText = "${state.settings.snoozeMinutes.localizeDigits(language)} ${strings.settingsMinutesUnit}",
                             trailingIcon = Icons.Rounded.KeyboardArrowDown,
                             onClick = { showSnoozeMenu = true },
                             testTag = "settings_snooze_row"
@@ -201,7 +212,7 @@ fun SettingsScreen(
                         ) {
                             listOf(5, 10, 15, 20, 30, 60).forEach { minutes ->
                                 DropdownMenuItem(
-                                    text = { Text("$minutes ${strings.settingsMinutesUnit}") },
+                                    text = { Text("${minutes.localizeDigits(language)} ${strings.settingsMinutesUnit}") },
                                     onClick = {
                                         onUpdateSnooze(minutes)
                                         showSnoozeMenu = false
@@ -240,7 +251,48 @@ fun SettingsScreen(
                 }
             }
 
-            // Section 3: Language & On-device Privacy
+            // Section 3: Android Readiness Verification
+            item {
+                SettingsSection(title = extras.readinessSection) {
+                    ReadinessStatusRow(
+                        title = extras.notifStatusTitle,
+                        ok = state.hasNotificationPermission,
+                        okLabel = extras.permStatusGranted,
+                        missingLabel = extras.permStatusMissing,
+                        okFg = status.takenFg,
+                        okBg = status.takenBg,
+                        warnFg = status.pendingFg,
+                        warnBg = status.pendingBg,
+                        onClick = if (!state.hasNotificationPermission) onRequestNotificationPermission else null
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ReadinessStatusRow(
+                        title = extras.exactAlarmStatusTitle,
+                        ok = state.canScheduleExactAlarms,
+                        okLabel = extras.permStatusGranted,
+                        missingLabel = extras.permStatusMissing,
+                        okFg = status.takenFg,
+                        okBg = status.takenBg,
+                        warnFg = status.pendingFg,
+                        warnBg = status.pendingBg,
+                        onClick = if (!state.canScheduleExactAlarms) onOpenExactAlarmSettings else null
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ReadinessStatusRow(
+                        title = extras.activeNotifStateTitle,
+                        ok = !state.isActiveNotificationShowing,
+                        okLabel = if (state.settings.isReminderEnabled) extras.activeNotifIdle else extras.alertsPausedLabel,
+                        missingLabel = extras.activeNotifShowing,
+                        okFg = MaterialTheme.colorScheme.primary,
+                        okBg = MaterialTheme.colorScheme.primaryContainer,
+                        warnFg = status.pendingFg,
+                        warnBg = status.pendingBg,
+                        onClick = null
+                    )
+                }
+            }
+
+            // Section 4: Language & On-device Privacy
             item {
                 SettingsSection(title = strings.settingsSectionGeneral) {
                     Row(
@@ -255,12 +307,20 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Language,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Language,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                             Text(
                                 text = strings.settingsLanguage,
                                 style = MaterialTheme.typography.titleSmall,
@@ -341,37 +401,17 @@ fun SettingsScreen(
         }
     }
 
-    // Material 3 TimePicker Dialog
+    // Reliable Localized Dose Time Picker Dialog
     if (showTimePicker) {
-        val pickerState = rememberTimePickerState(
+        DoseTimePickerDialog(
             initialHour = state.settings.reminderHour,
             initialMinute = state.settings.reminderMinute,
-            is24Hour = false
-        )
-        AlertDialog(
-            onDismissRequest = { showTimePicker = false },
-            title = { Text(strings.settingsReminderTime) },
-            text = {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    TimePicker(state = pickerState)
-                }
+            language = language,
+            onConfirm = { h, m ->
+                onUpdateTime(h, m)
+                showTimePicker = false
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onUpdateTime(pickerState.hour, pickerState.minute)
-                        showTimePicker = false
-                    },
-                    modifier = Modifier.testTag("time_picker_save_button")
-                ) {
-                    Text(strings.settingsSave)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
-                    Text(strings.settingsCancel)
-                }
-            }
+            onDismiss = { showTimePicker = false }
         )
     }
 
@@ -443,6 +483,67 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun ReadinessStatusRow(
+    title: String,
+    ok: Boolean,
+    okLabel: String,
+    missingLabel: String,
+    okFg: Color,
+    okBg: Color,
+    warnFg: Color,
+    warnBg: Color,
+    onClick: (() -> Unit)?
+) {
+    val rowMod = if (onClick != null) {
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    } else {
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    }
+    Row(
+        modifier = rowMod,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(
+                imageVector = if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
+                contentDescription = null,
+                tint = if (ok) okFg else warnFg,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = if (ok) okBg else warnBg
+        ) {
+            Text(
+                text = if (ok) okLabel else missingLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (ok) okFg else warnFg,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+            )
+        }
+    }
+}
+
+@Composable
 private fun SettingsSection(
     title: String,
     content: @Composable () -> Unit
@@ -484,12 +585,20 @@ private fun SettingsToggleRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(22.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(19.dp)
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -544,12 +653,20 @@ private fun SettingsClickableRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(22.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(19.dp)
+            )
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,

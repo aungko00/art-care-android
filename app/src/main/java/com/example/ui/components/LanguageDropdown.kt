@@ -79,7 +79,7 @@ fun LanguageDropdownButton(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Language,
-                    contentDescription = "Language",
+                    contentDescription = com.example.i18n.extraStringsFor(selectedLanguage).languageDesc,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )

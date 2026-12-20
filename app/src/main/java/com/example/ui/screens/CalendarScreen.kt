@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,12 +58,16 @@ import androidx.compose.ui.unit.dp
 import com.example.data.DateKey
 import com.example.data.DoseRecord
 import com.example.data.DoseStatus
+import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.i18n.extraStringsFor
+import com.example.i18n.localizeDigits
 import com.example.ui.ArtCareUiState
 import com.example.ui.components.hoverScaleAndCursor
 import com.example.ui.components.rememberHoverPressState
 import com.example.ui.theme.statusColors
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalendarScreen(
     state: ArtCareUiState,
@@ -71,8 +78,10 @@ fun CalendarScreen(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
+    val language = state.settings.language
+    val extras = remember(language) { extraStringsFor(language) }
     val status = MaterialTheme.statusColors
-    val monthName = strings.monthNames.getOrElse(state.visibleMonth - 1) { state.visibleMonth.toString() }
+    val monthTitle = DateKey.formatMonthYear(state.visibleYear, state.visibleMonth, strings, language)
     val isCurrentMonth = state.visibleYear == state.today.year && state.visibleMonth == state.today.month
 
     val progressValue by animateFloatAsState(
@@ -114,7 +123,7 @@ fun CalendarScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = state.monthStats.adherencePercent?.let { "$it%" } ?: "—",
+                                    text = state.monthStats.adherencePercent?.let { "${it.localizeDigits(language)}%" } ?: "—",
                                     style = MaterialTheme.typography.headlineLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
@@ -123,13 +132,13 @@ fun CalendarScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 MiniCountChip(
                                     label = strings.statTakenCount,
-                                    count = state.monthStats.takenCount,
+                                    countText = state.monthStats.takenCount.localizeDigits(language),
                                     fg = status.takenFg,
                                     bg = status.takenBg
                                 )
                                 MiniCountChip(
                                     label = strings.statMissedCount,
-                                    count = state.monthStats.missedCount,
+                                    countText = state.monthStats.missedCount.localizeDigits(language),
                                     fg = status.missedFg,
                                     bg = status.missedBg
                                 )
@@ -179,14 +188,14 @@ fun CalendarScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                                    contentDescription = "Previous month",
+                                    contentDescription = extras.previousMonthDesc,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 AnimatedContent(
-                                    targetState = "$monthName ${state.visibleYear}",
+                                    targetState = monthTitle,
                                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                                     label = "month_title"
                                 ) { label ->
@@ -227,13 +236,13 @@ fun CalendarScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                    contentDescription = "Next month",
+                                    contentDescription = extras.nextMonthDesc,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
 
-                        // Weekday Row
+                        // Localized Weekday Row
                         Row(modifier = Modifier.fillMaxWidth()) {
                             strings.weekdayShort.forEach { dayLabel ->
                                 Text(
@@ -270,6 +279,7 @@ fun CalendarScreen(
                                             val isFuture = dateKey > state.today
                                             CalendarDayCell(
                                                 dateKey = dateKey,
+                                                language = language,
                                                 record = record,
                                                 isToday = isToday,
                                                 isFuture = isFuture,
@@ -284,17 +294,22 @@ fun CalendarScreen(
                             }
                         }
 
-                        // Legend Row
-                        Row(
+                        // Localized Legend Row including Upcoming
+                        FlowRow(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             LegendItem(color = status.takenFg, bg = status.takenBg, label = strings.legendTaken)
                             LegendItem(color = status.missedFg, bg = status.missedBg, label = strings.legendMissed)
                             LegendItem(color = status.pendingFg, bg = status.pendingBg, label = strings.legendPending)
+                            LegendItem(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                bg = MaterialTheme.colorScheme.surfaceVariant,
+                                label = extras.legendUpcoming
+                            )
                         }
                     }
                 }
@@ -303,25 +318,34 @@ fun CalendarScreen(
             // Helpful tip card
             item {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Lightbulb,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Lightbulb,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
                         Text(
                             text = strings.emptyHistoryTip,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -335,6 +359,7 @@ fun CalendarScreen(
 @Composable
 private fun CalendarDayCell(
     dateKey: DateKey,
+    language: AppLanguage,
     record: DoseRecord?,
     isToday: Boolean,
     isFuture: Boolean,
@@ -350,7 +375,8 @@ private fun CalendarDayCell(
         record?.parsedStatus == DoseStatus.TAKEN -> status.takenBg
         record?.parsedStatus == DoseStatus.MISSED -> status.missedBg
         isToday -> status.pendingBg
-        hover.isHovered && !isFuture -> MaterialTheme.colorScheme.primaryContainer
+        isFuture -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        hover.isHovered -> MaterialTheme.colorScheme.primaryContainer
         else -> Color.Transparent
     }
     val borderStroke = when {
@@ -364,7 +390,7 @@ private fun CalendarDayCell(
         record?.parsedStatus == DoseStatus.TAKEN -> status.takenFg
         record?.parsedStatus == DoseStatus.MISSED -> status.missedFg
         isToday -> status.pendingFg
-        isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+        isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
         else -> MaterialTheme.colorScheme.onSurface
     }
 
@@ -389,7 +415,7 @@ private fun CalendarDayCell(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = dateKey.day.toString(),
+                    text = dateKey.day.localizeDigits(language),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (isToday || record != null) FontWeight.Bold else FontWeight.Medium,
                     color = textColor
@@ -424,7 +450,7 @@ private fun CalendarDayCell(
 @Composable
 private fun MiniCountChip(
     label: String,
-    count: Int,
+    countText: String,
     fg: Color,
     bg: Color
 ) {
@@ -437,7 +463,7 @@ private fun MiniCountChip(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = count.toString(),
+                text = countText,
                 style = MaterialTheme.typography.titleMedium,
                 color = fg,
                 fontWeight = FontWeight.Bold
@@ -456,7 +482,8 @@ private fun MiniCountChip(
 private fun LegendItem(color: Color, bg: Color, label: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(horizontal = 4.dp)
     ) {
         Box(
             modifier = Modifier

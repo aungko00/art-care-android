@@ -114,28 +114,36 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Refresh notification & exact alarm permission status when returning to app
+    // Refresh notification, exact alarm, and local clock when returning to app
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshPermissions()
+                viewModel.refreshClockAndPermissions()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // Keep greeting and today snapshot synced with device local clock
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(30_000L)
+            viewModel.refreshClockOnly()
+        }
+    }
+
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) {
-        viewModel.refreshPermissions()
+        viewModel.refreshClockAndPermissions()
     }
 
     val requestNotificationPermission: () -> Unit = {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            viewModel.refreshPermissions()
+            viewModel.refreshClockAndPermissions()
         }
     }
 
@@ -358,6 +366,7 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
                                 state = state,
                                 onConfirmTaken = viewModel::confirmTodayTaken,
                                 onUndoToday = viewModel::undoTodayDose,
+                                onUpdateTime = viewModel::setReminderTime,
                                 onDayTap = viewModel::openDaySheet,
                                 onOpenCalendar = { viewModel.selectTab(AppTab.CALENDAR) },
                                 onRequestNotificationPermission = requestNotificationPermission,
@@ -382,6 +391,8 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
                                 onUpdateSnooze = viewModel::setSnoozeMinutes,
                                 onSendTestNotification = viewModel::sendTestNotification,
                                 onLanguageSelected = viewModel::setLanguage,
+                                onRequestNotificationPermission = requestNotificationPermission,
+                                onOpenExactAlarmSettings = openExactAlarmSettings,
                                 onClearAllRecords = viewModel::clearAllRecords
                             )
                         }
@@ -396,6 +407,7 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
         DayDetailSheet(
             dateKey = selectedDate,
             today = state.today,
+            language = state.settings.language,
             existingRecord = state.recordsByDate[selectedDate.key],
             onSave = { status, note ->
                 viewModel.saveDayEntry(selectedDate, status, note)

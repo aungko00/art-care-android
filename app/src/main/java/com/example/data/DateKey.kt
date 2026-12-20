@@ -1,6 +1,9 @@
 package com.example.data
 
+import com.example.i18n.AppLanguage
 import com.example.i18n.AppStrings
+import com.example.i18n.extraStringsFor
+import com.example.i18n.localizeDigits
 import java.util.Calendar
 import java.util.Locale
 
@@ -46,10 +49,17 @@ data class DateKey(
         return toCalendar().get(Calendar.DAY_OF_WEEK) - 1
     }
 
-    fun formatReadable(strings: AppStrings): String {
+    fun formatReadable(strings: AppStrings, language: AppLanguage = AppLanguage.MYANMAR): String {
         val monthName = strings.monthNames.getOrElse(month - 1) { month.toString() }
         val weekday = strings.weekdayShort.getOrElse(dayOfWeekIndex()) { "" }
-        return if (weekday.isNotEmpty()) "$weekday, $day $monthName $year" else "$day $monthName $year"
+        val dayStr = day.localizeDigits(language)
+        val yearStr = year.localizeDigits(language)
+        val dateBody = when (language) {
+            AppLanguage.CHINESE, AppLanguage.JAPANESE -> "${yearStr}年 $monthName${dayStr}日"
+            AppLanguage.KOREAN -> "${yearStr}년 $monthName ${dayStr}일"
+            else -> "$dayStr $monthName $yearStr"
+        }
+        return if (weekday.isNotEmpty()) "$weekday, $dateBody" else dateBody
     }
 
     companion object {
@@ -89,22 +99,53 @@ data class DateKey(
             return cal.get(Calendar.DAY_OF_WEEK) - 1
         }
 
-        fun formatTime24(hour: Int, minute: Int): String =
-            String.format(Locale.US, "%02d:%02d", hour, minute)
+        fun formatMonthYear(
+            year: Int,
+            month: Int,
+            strings: AppStrings,
+            language: AppLanguage
+        ): String {
+            val monthName = strings.monthNames.getOrElse(month - 1) { month.toString() }
+            val yearStr = year.localizeDigits(language)
+            return when (language) {
+                AppLanguage.CHINESE, AppLanguage.JAPANESE -> "${yearStr}年 $monthName"
+                AppLanguage.KOREAN -> "${yearStr}년 $monthName"
+                else -> "$monthName $yearStr"
+            }
+        }
 
-        fun formatTime12(hour: Int, minute: Int): String {
-            val period = if (hour < 12) "AM" else "PM"
+        fun formatTime24(hour: Int, minute: Int, language: AppLanguage = AppLanguage.ENGLISH): String =
+            String.format(Locale.US, "%02d:%02d", hour, minute).localizeDigits(language)
+
+        fun formatTime12(
+            hour: Int,
+            minute: Int,
+            language: AppLanguage = AppLanguage.MYANMAR
+        ): String {
+            val extras = extraStringsFor(language)
+            val period = if (hour < 12) extras.am else extras.pm
             val h12 = when {
                 hour == 0 -> 12
                 hour > 12 -> hour - 12
                 else -> hour
             }
-            return String.format(Locale.US, "%d:%02d %s", h12, minute, period)
+            val numeric = String.format(Locale.US, "%d:%02d", h12, minute).localizeDigits(language)
+            return when (language) {
+                AppLanguage.CHINESE, AppLanguage.JAPANESE, AppLanguage.KOREAN -> "$period $numeric"
+                else -> "$numeric $period"
+            }
         }
 
-        fun formatMillisTime(millis: Long): String {
+        fun formatMillisTime(
+            millis: Long,
+            language: AppLanguage = AppLanguage.MYANMAR
+        ): String {
             val cal = Calendar.getInstance().apply { timeInMillis = millis }
-            return formatTime12(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+            return formatTime12(
+                cal.get(Calendar.HOUR_OF_DAY),
+                cal.get(Calendar.MINUTE),
+                language
+            )
         }
 
         fun monthPrefix(year: Int, month: Int): String =
