@@ -133,7 +133,7 @@ fun SettingsScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 14.dp, vertical = 4.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -189,8 +189,8 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
                     AnimatedContent(
@@ -199,7 +199,7 @@ fun SettingsScreen(
                         label = "settings_sub_tab"
                     ) { subTab ->
                         when (subTab) {
-                            SettingsSubTab.SCHEDULE -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            SettingsSubTab.SCHEDULE -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SettingsSection(title = strings.settingsSectionReminder) {
                                     SettingsToggleRow(
                                         icon = Icons.Rounded.Alarm,
@@ -442,7 +442,6 @@ fun SettingsScreen(
                         }
                     }
                 }
-                item { Spacer(modifier = Modifier.height(10.dp)) }
             }
         }
     }

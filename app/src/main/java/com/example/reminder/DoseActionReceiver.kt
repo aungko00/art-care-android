@@ -26,35 +26,41 @@ class DoseActionReceiver : BroadcastReceiver() {
                 when (action) {
                     NotificationHelper.ACTION_CONFIRM_TAKEN -> {
                         ReminderAlertController.stopAlert(context)
-                        app.doseRepository.markTaken(
-                            dateKey = todayKey,
-                            scheduledHour = settings.reminderHour,
-                            scheduledMinute = settings.reminderMinute,
-                            confirmedAtMillis = System.currentTimeMillis()
-                        )
-                        AlarmScheduler.cancelSnooze(context)
                         NotificationHelper.cancelReminder(context)
-                        if (settings.isReminderEnabled) {
-                            AlarmScheduler.scheduleDailyReminder(
-                                context,
-                                settings.reminderHour,
-                                settings.reminderMinute,
-                                forceTomorrow = true
+                        if (!isTest) {
+                            app.doseRepository.markTaken(
+                                dateKey = todayKey,
+                                scheduledHour = settings.reminderHour,
+                                scheduledMinute = settings.reminderMinute,
+                                confirmedAtMillis = System.currentTimeMillis()
                             )
+                            AlarmScheduler.cancelSnooze(context)
+                            if (settings.isReminderEnabled) {
+                                AlarmScheduler.scheduleDailyReminder(
+                                    context,
+                                    settings.reminderHour,
+                                    settings.reminderMinute,
+                                    forceTomorrow = true
+                                )
+                            }
                         }
                     }
 
                     NotificationHelper.ACTION_SNOOZE -> {
                         ReminderAlertController.stopAlert(context)
-                        AlarmScheduler.scheduleSnooze(context, settings.snoozeMinutes)
-                        // Keep the notification visible in a calm snoozed state until confirmed
-                        NotificationHelper.showPersistentReminder(
-                            context = context,
-                            settings = settings,
-                            isTest = isTest,
-                            isRepost = true,
-                            isSnoozedBanner = true
-                        )
+                        if (isTest) {
+                            NotificationHelper.cancelReminder(context)
+                        } else {
+                            AlarmScheduler.scheduleSnooze(context, settings.snoozeMinutes)
+                            // Keep the notification visible in a calm snoozed state until confirmed
+                            NotificationHelper.showPersistentReminder(
+                                context = context,
+                                settings = settings,
+                                isTest = false,
+                                isRepost = true,
+                                isSnoozedBanner = true
+                            )
+                        }
                     }
 
                     NotificationHelper.ACTION_REPOST -> {

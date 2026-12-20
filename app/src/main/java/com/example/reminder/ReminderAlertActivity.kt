@@ -115,7 +115,7 @@ class ReminderAlertActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalAppStrings provides strings) {
                     ReminderAlertContent(
                         settings = settings,
-                        onConfirmTaken = { handleConfirmTaken(app, settings) },
+                        onConfirmTaken = { handleConfirmTaken(app, settings, isTest) },
                         onSnooze = { handleSnooze(app, settings, isTest) }
                     )
                 }
@@ -140,9 +140,13 @@ class ReminderAlertActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    private fun handleConfirmTaken(app: ArtCareApplication, settings: UserSettings) {
+    private fun handleConfirmTaken(app: ArtCareApplication, settings: UserSettings, isTest: Boolean) {
         ReminderAlertController.stopAlert(this)
         NotificationHelper.cancelReminder(this)
+        if (isTest) {
+            finish()
+            return
+        }
         lifecycleScope.launch(Dispatchers.IO) {
             app.doseRepository.markTaken(
                 dateKey = DateKey.today().key,
@@ -165,12 +169,17 @@ class ReminderAlertActivity : ComponentActivity() {
 
     private fun handleSnooze(app: ArtCareApplication, settings: UserSettings, isTest: Boolean) {
         ReminderAlertController.stopAlert(this)
+        if (isTest) {
+            NotificationHelper.cancelReminder(this)
+            finish()
+            return
+        }
         lifecycleScope.launch(Dispatchers.IO) {
             AlarmScheduler.scheduleSnooze(this@ReminderAlertActivity, settings.snoozeMinutes)
             NotificationHelper.showPersistentReminder(
                 context = this@ReminderAlertActivity,
                 settings = settings,
-                isTest = isTest,
+                isTest = false,
                 isRepost = true,
                 isSnoozedBanner = true
             )

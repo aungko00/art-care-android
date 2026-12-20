@@ -105,27 +105,27 @@ fun TodayScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Airy, high-contrast Greeting + Larger Pulsing Readiness Status Banner
+            // Compact Greeting + Pulsing Readiness Status Banner
             item {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 2.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
                             text = greeting,
-                            style = MaterialTheme.typography.headlineMedium,
+                            style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = state.today.formatReadable(strings, language),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Medium
                         )
@@ -143,7 +143,7 @@ fun TodayScreen(
                             label = "readiness_alpha"
                         )
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = status.takenBg,
                             border = BorderStroke(1.dp, status.takenBorder),
                             modifier = Modifier
@@ -152,20 +152,20 @@ fun TodayScreen(
                         ) {
                             Row(
                                 modifier = Modifier
-                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                                    .padding(horizontal = 12.dp, vertical = 7.dp)
                                     .alpha(pulseAlpha),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(11.dp)
+                                        .size(10.dp)
                                         .clip(CircleShape)
                                         .background(status.takenFg)
                                 )
                                 Text(
                                     text = extras.alertsActiveLabel,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
                                     color = status.takenFg,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -276,8 +276,6 @@ fun TodayScreen(
                     onOpenCalendar = onOpenCalendar
                 )
             }
-
-            item { Spacer(modifier = Modifier.height(6.dp)) }
         }
     }
 
@@ -345,8 +343,8 @@ private fun HeroDoseCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // Compact balanced header row (no dead gap above the time!)
                 Row(
@@ -360,7 +358,7 @@ private fun HeroDoseCard(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(34.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
                                     if (isTaken) status.takenFg.copy(alpha = 0.16f)
@@ -372,7 +370,7 @@ private fun HeroDoseCard(
                                 imageVector = Icons.Rounded.Medication,
                                 contentDescription = null,
                                 tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(19.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                         Text(
@@ -385,7 +383,7 @@ private fun HeroDoseCard(
 
                     val onTakenSolid = if (status.takenFg.luminance() > 0.45f) Color(0xFF062619) else Color.White
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = if (isTaken) status.takenFg else status.pendingBg,
                         modifier = Modifier.testTag("today_status_badge")
                     ) {
@@ -394,14 +392,14 @@ private fun HeroDoseCard(
                             style = MaterialTheme.typography.labelMedium,
                             color = if (isTaken) onTakenSolid else status.pendingFg,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                         )
                     }
                 }
 
-                // Sleek unified dose-time display panel (squircle 20.dp, zero wasted top whitespace)
+                // Sleek unified dose-time display panel (icon-only edit gives full width to "ည ၈:၃၀"!)
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(18.dp),
                     color = if (isTaken) {
                         MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
                     } else {
@@ -409,14 +407,14 @@ private fun HeroDoseCard(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .clickable(onClick = onEditTime)
                         .testTag("today_time_edit_button")
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                            .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -429,43 +427,40 @@ private fun HeroDoseCard(
                                 imageVector = Icons.Rounded.Alarm,
                                 contentDescription = null,
                                 tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                             Text(
                                 text = formattedTime,
-                                style = MaterialTheme.typography.displayLarge.copy(fontSize = 32.sp),
+                                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 1
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (isTaken) {
-                                status.takenBg
-                            } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            }
+                        Box(
+                            modifier = Modifier.size(48.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isTaken) {
+                                    status.takenBg
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                },
+                                modifier = Modifier.size(38.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Edit,
-                                    contentDescription = extras.tapToChangeTime,
-                                    tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                                Text(
-                                    text = extras.tapToChangeTime,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
-                                    maxLines = 1
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Edit,
+                                        contentDescription = extras.tapToChangeTime,
+                                        tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -606,13 +601,13 @@ private fun StatTileCard(
         shadowElevation = 2.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
+                    .size(38.dp)
                     .clip(CircleShape)
                     .background(accentBg),
                 contentAlignment = Alignment.Center
@@ -661,8 +656,8 @@ private fun SevenDayStripCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

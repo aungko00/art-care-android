@@ -185,7 +185,6 @@ object NotificationHelper {
         }
 
         val expandedViews = RemoteViews(context.packageName, R.layout.notification_reminder_expanded).apply {
-            setTextViewText(R.id.notif_app_label, strings.appTitle)
             setTextViewText(R.id.notif_title, strings.notifTitle)
             setTextViewText(R.id.notif_time_badge, formattedTime)
             setTextViewText(R.id.notif_body, bodyText)
@@ -207,7 +206,6 @@ object NotificationHelper {
             .setColor(settings.themeMode.notifAccentArgb)
             .setContentTitle(strings.notifTitle)
             .setContentText(bodyText)
-            .setSubText(strings.appTitle)
             .setCustomContentView(compactViews)
             .setCustomBigContentView(expandedViews)
             .setCustomHeadsUpContentView(expandedViews)
