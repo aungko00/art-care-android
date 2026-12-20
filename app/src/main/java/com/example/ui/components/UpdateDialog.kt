@@ -306,14 +306,14 @@ fun UpdateAvailableDialog(
                         }
                     },
                     enabled = !isDownloading,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 50.dp)
+                        .heightIn(min = 52.dp)
                         .testTag("update_download_install_button")
                 ) {
                     Icon(
@@ -339,7 +339,7 @@ fun UpdateAvailableDialog(
                     OutlinedButton(
                         onClick = onSkipVersion,
                         enabled = !isDownloading,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(50),
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -361,7 +361,7 @@ fun UpdateAvailableDialog(
                     OutlinedButton(
                         onClick = onDismiss,
                         enabled = !isDownloading,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(50),
                         modifier = Modifier
                             .weight(0.7f)
                             .heightIn(min = 48.dp)

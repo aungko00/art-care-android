@@ -155,13 +155,20 @@ object NotificationHelper {
             "$medPrefix · ${strings.notifBody}"
         }
 
+        val largeIconBitmap = try {
+            android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.img_launcher_emblem)
+        } catch (_: Exception) {
+            null
+        }
+
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_medication)
+            .setLargeIcon(largeIconBitmap)
             .setColor(settings.themeMode.notifAccentArgb)
             .setContentTitle(strings.notifTitle)
             .setContentText(bodyText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
-            .setSubText(strings.notifPersistentTag)
+            .setSubText(strings.appTitle)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

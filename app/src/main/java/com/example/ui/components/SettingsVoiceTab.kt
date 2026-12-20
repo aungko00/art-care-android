@@ -243,7 +243,7 @@ fun SettingsVoiceTabContent(
                     )
                     OutlinedButton(
                         onClick = onTestSpokenReminder,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(50),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -300,7 +300,7 @@ fun SettingsVoiceTabContent(
                     }
                     Button(
                         onClick = onInstallVoiceData,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(50),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("install_tts_pack_button")
@@ -309,6 +309,58 @@ fun SettingsVoiceTabContent(
                             imageVector = Icons.Rounded.Download,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Notice when AI voices are viewed or selected while Firebase is not enabled
+        val isAiVoiceSelected = remember(selectedVoiceId) {
+            VoiceCatalog.findById(selectedVoiceId).category == VoiceCategory.AI
+        }
+        val aiVoiceRepo = remember { com.example.voice.PlaceholderAiVoiceRepository() }
+        if (!aiVoiceRepo.isCloudAvailable && (selectedFilter == VoiceCategory.AI || isAiVoiceSelected)) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("cloud_ai_firebase_notice")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = upgradeStrings.voiceCloudAiNoticeTitle,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = upgradeStrings.voiceCloudAiNoticeBody,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

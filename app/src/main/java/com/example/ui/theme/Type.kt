@@ -15,21 +15,22 @@ val PlusJakartaSansFamily = FontFamily(
     Font(R.font.plus_jakarta_sans, FontWeight.Bold)
 )
 
-val NotoSansMyanmarFamily = FontFamily(
-    Font(R.font.noto_sans_myanmar, FontWeight.Normal),
-    Font(R.font.noto_sans_myanmar, FontWeight.Medium),
-    Font(R.font.noto_sans_myanmar, FontWeight.SemiBold),
-    Font(R.font.noto_sans_myanmar, FontWeight.Bold)
+// Padauk inscription-inspired Myanmar typeface bundled locally from Google Fonts
+val PadaukFontFamily = FontFamily(
+    Font(R.font.padauk, FontWeight.Normal),
+    Font(R.font.padauk, FontWeight.Medium),
+    Font(R.font.padauk, FontWeight.SemiBold),
+    Font(R.font.padauk, FontWeight.Bold)
 )
 
 /**
  * Builds Material 3 Typography tuned for the active script.
- * Myanmar script requires extra vertical line height to prevent clipped diacritics.
+ * Padauk carries crisp classical Myanmar curves with balanced vertical room for diacritics.
  */
 fun artCareTypography(isMyanmar: Boolean): Typography {
-    val bodyFamily = if (isMyanmar) NotoSansMyanmarFamily else PlusJakartaSansFamily
-    val displayFamily = if (isMyanmar) NotoSansMyanmarFamily else PlusJakartaSansFamily
-    val lineBoost = if (isMyanmar) 1.18f else 1.0f
+    val bodyFamily = if (isMyanmar) PadaukFontFamily else PlusJakartaSansFamily
+    val displayFamily = if (isMyanmar) PadaukFontFamily else PlusJakartaSansFamily
+    val lineBoost = if (isMyanmar) 1.15f else 1.0f
 
     return Typography(
         displayLarge = TextStyle(
@@ -37,20 +38,20 @@ fun artCareTypography(isMyanmar: Boolean): Typography {
             fontWeight = FontWeight.Bold,
             fontSize = 40.sp,
             lineHeight = (48 * lineBoost).sp,
-            letterSpacing = (-0.5).sp
+            letterSpacing = (-0.4).sp
         ),
         headlineLarge = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 28.sp,
+            fontSize = 29.sp,
             lineHeight = (36 * lineBoost).sp,
-            letterSpacing = (-0.25).sp
+            letterSpacing = (-0.2).sp
         ),
         headlineMedium = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 22.sp,
-            lineHeight = (30 * lineBoost).sp
+            lineHeight = (29 * lineBoost).sp
         ),
         titleLarge = TextStyle(
             fontFamily = displayFamily,
@@ -62,25 +63,25 @@ fun artCareTypography(isMyanmar: Boolean): Typography {
             fontFamily = bodyFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 16.sp,
-            lineHeight = (24 * lineBoost).sp
+            lineHeight = (23 * lineBoost).sp
         ),
         titleSmall = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
-            lineHeight = (21 * lineBoost).sp
+            lineHeight = (20 * lineBoost).sp
         ),
         bodyLarge = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 16.sp,
-            lineHeight = (25 * lineBoost).sp
+            lineHeight = (24 * lineBoost).sp
         ),
         bodyMedium = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 14.sp,
-            lineHeight = (22 * lineBoost).sp
+            lineHeight = (21 * lineBoost).sp
         ),
         bodySmall = TextStyle(
             fontFamily = bodyFamily,

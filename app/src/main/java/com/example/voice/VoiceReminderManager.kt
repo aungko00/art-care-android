@@ -26,7 +26,10 @@ enum class TtsLanguageStatus {
  * Prefers Google Speech Services neural/natural voices, applies natural vocal cadence,
  * and never reads non-English text using a mismatched English voice.
  */
-class VoiceReminderManager private constructor(private val appContext: Context) {
+class VoiceReminderManager private constructor(
+    private val appContext: Context,
+    val aiVoiceRepository: AiVoiceRepository = PlaceholderAiVoiceRepository()
+) {
 
     private var tts: TextToSpeech? = null
     private var isInitialized = false

@@ -6,8 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,12 +35,9 @@ import androidx.compose.material.icons.rounded.Medication
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -55,17 +50,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.DateKey
 import com.example.data.DoseStatus
 import com.example.i18n.LocalAppStrings
@@ -73,7 +64,6 @@ import com.example.i18n.extraStringsFor
 import com.example.i18n.localizeDigits
 import com.example.ui.ArtCareUiState
 import com.example.ui.components.DoseTimePickerDialog
-import com.example.ui.components.animatedBorder
 import com.example.ui.components.hoverScaleAndCursor
 import com.example.ui.components.rememberHoverPressState
 import com.example.ui.theme.statusColors
@@ -107,68 +97,66 @@ fun TodayScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Dynamic Greeting, Date & Compact Active Status Indicator
+            // Airy, borderless Dynamic Greeting & Active Status Pill
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = greeting,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = state.today.formatReadable(strings, language),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = greeting,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = state.today.formatReadable(strings, language),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-                        // Compact active status pill when permissions are granted
-                        if (state.hasNotificationPermission && state.settings.isReminderEnabled) {
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = status.takenBg,
-                                border = BorderStroke(1.dp, status.takenBorder),
-                                modifier = Modifier.testTag("alerts_active_pill")
+                    if (state.hasNotificationPermission && state.settings.isReminderEnabled) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = status.takenBg,
+                            modifier = Modifier.testTag("alerts_active_pill")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(8.dp)
-                                            .clip(CircleShape)
-                                            .background(status.takenFg)
-                                    )
-                                    Text(
-                                        text = extras.alertsActiveLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = status.takenFg,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1
-                                    )
-                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(status.takenFg)
+                                )
+                                Text(
+                                    text = extras.alertsActiveLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = status.takenFg,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // Notification permission helper card (hidden once granted)
+            // Notification permission helper (hidden once granted)
             item {
                 AnimatedVisibility(visible = !state.hasNotificationPermission) {
                     PermissionBannerCard(
@@ -182,7 +170,7 @@ fun TodayScreen(
                 }
             }
 
-            // Exact alarm permission helper card (Android 12+)
+            // Exact alarm permission helper (Android 12+)
             item {
                 AnimatedVisibility(visible = state.hasNotificationPermission && !state.canScheduleExactAlarms && state.settings.isReminderEnabled) {
                     PermissionBannerCard(
@@ -196,17 +184,16 @@ fun TodayScreen(
                 }
             }
 
-            // Paused reminder banner
+            // Paused reminder subtle pill
             if (!state.settings.isReminderEnabled) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = status.pendingBg,
-                        border = BorderStroke(1.dp, status.pendingBorder),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
@@ -227,7 +214,7 @@ fun TodayScreen(
                 }
             }
 
-            // Hero Dose Card with directly clickable Dose Time picker
+            // Borderless Soft-Gradient Hero Dose Card (no boxy text frames!)
             item {
                 HeroDoseCard(
                     state = state,
@@ -237,53 +224,7 @@ fun TodayScreen(
                 )
             }
 
-            // Persistent reminder status callout
-            if (!state.isTodayTaken && state.settings.isReminderEnabled) {
-                item {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.NotificationsActive,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = strings.pendingBannerTitle,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = strings.pendingBannerBody,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Quick Adherence Stats Row
+            // Soft borderless side-by-side stat pills
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -308,7 +249,7 @@ fun TodayScreen(
                 }
             }
 
-            // 7-day quick strip card
+            // Soft circular 7-day adherence strip
             item {
                 SevenDayStripCard(
                     state = state,
@@ -317,7 +258,7 @@ fun TodayScreen(
                 )
             }
 
-            item { Spacer(modifier = Modifier.height(4.dp)) }
+            item { Spacer(modifier = Modifier.height(6.dp)) }
         }
     }
 
@@ -352,180 +293,139 @@ private fun HeroDoseCard(
         state.settings.reminderMinute,
         language
     )
-    val timeHover = rememberHoverPressState(
-        baseElevation = 0.dp,
-        hoverElevation = 3.dp,
-        hoverScale = 1.02f,
-        pressScale = 0.97f
-    )
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("today_hero_card"),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isTaken) status.takenBorder else MaterialTheme.colorScheme.outlineVariant
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(30.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 4.dp,
+        tonalElevation = 1.dp
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            // Subtle architectural backdrop
-            Image(
-                painter = painterResource(id = R.drawable.img_calm_hero),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .matchParentSize()
-                    .alpha(if (isTaken) 0.55f else 0.85f)
-            )
-            // Soft overlay keeping crisp text contrast in both light & dark modes
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-                                Color.Transparent
-                            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            if (isTaken) status.takenBg.copy(alpha = 0.55f) else status.heroTintStart,
+                            if (isTaken) MaterialTheme.colorScheme.surface else status.heroTintEnd
                         )
                     )
-            )
-
+                )
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                // Top chips row
+                // Subtle pill chips row (borderless)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primaryContainer
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Medication,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = "${state.settings.medicationLabel} · ${strings.onceDailyBadge}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                modifier = Modifier.size(18.dp)
                             )
                         }
+                        Text(
+                            text = "${state.settings.medicationLabel} · ${strings.onceDailyBadge}",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
 
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = if (isTaken) status.takenBg else status.pendingBg,
-                        border = BorderStroke(
-                            1.dp,
-                            if (isTaken) status.takenBorder else status.pendingBorder
-                        ),
                         modifier = Modifier.testTag("today_status_badge")
                     ) {
                         Text(
                             text = if (isTaken) strings.statusTaken else strings.statusPending,
                             style = MaterialTheme.typography.labelMedium,
                             color = if (isTaken) status.takenFg else status.pendingFg,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
                 }
 
-                // Tappable Time & Title (opens DoseTimePickerDialog right from Today!)
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = strings.dailyDoseLabel,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                // Clean open typography for dose time (NO boxy card wrapping it!)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(onClick = onEditTime)
+                        .padding(vertical = 4.dp)
+                        .testTag("today_time_edit_button"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = strings.dailyDoseLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = formattedTime,
+                            style = MaterialTheme.typography.displayLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = if (timeHover.isHovered) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
-                        },
-                        border = timeHover.animatedBorder(),
-                        modifier = Modifier
-                            .hoverScaleAndCursor(timeHover)
-                            .clip(RoundedCornerShape(18.dp))
-                            .clickable(
-                                interactionSource = timeHover.interactionSource,
-                                indication = androidx.compose.material3.ripple(),
-                                onClick = onEditTime
-                            )
-                            .testTag("today_time_edit_button")
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Schedule,
-                                contentDescription = null,
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = extras.tapToChangeTime,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(16.dp)
                             )
-                            Column {
-                                Text(
-                                    text = formattedTime,
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = extras.tapToChangeTime,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.surface),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Edit,
-                                    contentDescription = extras.tapToChangeTime,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
+                            Text(
+                                text = extras.tapToChangeTime,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
 
-                // Animated Primary Confirm Action <-> Taken Confirmation
+                // Sleek Full-Pill Action Button <-> Soft Confirmation Row
                 AnimatedContent(
                     targetState = isTaken,
                     transitionSpec = {
-                        (fadeIn() + scaleIn(initialScale = 0.94f)) togetherWith fadeOut()
+                        (fadeIn() + scaleIn(initialScale = 0.95f)) togetherWith fadeOut()
                     },
                     label = "dose_action_transition"
                 ) { taken ->
@@ -533,100 +433,83 @@ private fun HeroDoseCard(
                         val confirmedTime = state.todayRecord?.confirmedAtMillis?.let {
                             DateKey.formatMillisTime(it, language)
                         }
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = status.takenBg.copy(alpha = 0.94f),
-                            border = BorderStroke(1.dp, status.takenBorder),
-                            modifier = Modifier.fillMaxWidth()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(50))
+                                .background(status.takenBg)
+                                .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.CheckCircle,
-                                        contentDescription = null,
-                                        tint = status.takenFg,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = strings.doseConfirmedTitle,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = status.takenFg,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Text(
-                                            text = if (confirmedTime != null) {
-                                                "${strings.confirmedAtLabel}: $confirmedTime · ${strings.doseConfirmedSubtitle}"
-                                            } else {
-                                                strings.doseConfirmedSubtitle
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = status.takenFg.copy(alpha = 0.88f)
-                                        )
-                                    }
-                                }
-
-                                val undoHover = rememberHoverPressState(
-                                    hoverScale = 1.03f,
-                                    baseBorderColor = Color.Transparent,
-                                    hoverBorderColor = Color.Transparent
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = status.takenFg,
+                                modifier = Modifier.size(26.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = strings.doseConfirmedTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = status.takenFg,
+                                    fontWeight = FontWeight.Bold
                                 )
-                                TextButton(
-                                    onClick = onUndoToday,
-                                    interactionSource = undoHover.interactionSource,
-                                    modifier = Modifier
-                                        .hoverScaleAndCursor(undoHover)
-                                        .heightIn(min = 48.dp)
-                                        .testTag("undo_today_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Replay,
-                                        contentDescription = null,
-                                        tint = status.takenFg,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = strings.undoDoseButton,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = status.takenFg
-                                    )
-                                }
+                                Text(
+                                    text = if (confirmedTime != null) {
+                                        "${strings.confirmedAtLabel}: $confirmedTime"
+                                    } else {
+                                        strings.doseConfirmedSubtitle
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = status.takenFg.copy(alpha = 0.85f)
+                                )
+                            }
+                            TextButton(
+                                onClick = onUndoToday,
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("undo_today_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Replay,
+                                    contentDescription = null,
+                                    tint = status.takenFg,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = strings.undoDoseButton,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = status.takenFg,
+                                    fontWeight = FontWeight.SemiBold
+                                )
                             }
                         }
                     } else {
                         val confirmHover = rememberHoverPressState(
-                            baseElevation = 3.dp,
+                            baseElevation = 4.dp,
                             hoverElevation = 10.dp,
-                            hoverScale = 1.02f,
+                            hoverScale = 1.015f,
                             pressScale = 0.96f
                         )
                         Button(
                             onClick = onConfirmTaken,
                             interactionSource = confirmHover.interactionSource,
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(50),
                             elevation = ButtonDefaults.buttonElevation(
                                 defaultElevation = confirmHover.elevation,
                                 pressedElevation = 1.dp,
                                 hoveredElevation = 10.dp
                             ),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (confirmHover.isHovered) {
-                                    MaterialTheme.colorScheme.secondary
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                },
+                                containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 50.dp)
+                                .heightIn(min = 54.dp)
                                 .hoverScaleAndCursor(confirmHover)
                                 .testTag("confirm_dose_button")
                         ) {
@@ -658,27 +541,21 @@ private fun StatTileCard(
     accentBg: Color,
     modifier: Modifier = Modifier
 ) {
-    val hoverState = rememberHoverPressState(
-        baseElevation = 0.dp,
-        hoverElevation = 4.dp,
-        hoverScale = 1.015f
-    )
     Surface(
-        modifier = modifier.hoverScaleAndCursor(hoverState),
-        shape = RoundedCornerShape(22.dp),
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = hoverState.animatedBorder(),
-        shadowElevation = hoverState.elevation
+        shadowElevation = 2.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .size(42.dp)
+                    .clip(CircleShape)
                     .background(accentBg),
                 contentAlignment = Alignment.Center
             ) {
@@ -686,7 +563,7 @@ private fun StatTileCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -699,7 +576,7 @@ private fun StatTileCard(
                 )
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -720,14 +597,14 @@ private fun SevenDayStripCard(
     val status = MaterialTheme.statusColors
 
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(26.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 2.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -736,19 +613,21 @@ private fun SevenDayStripCard(
             ) {
                 Text(
                     text = strings.last7DaysTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 TextButton(
                     onClick = onOpenCalendar,
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("open_calendar_link")
                 ) {
                     Text(
                         text = strings.viewCalendarLink,
-                        style = MaterialTheme.typography.labelLarge
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Icon(
@@ -766,25 +645,15 @@ private fun SevenDayStripCard(
                 state.last7Days.forEach { day ->
                     val record = state.recordsByDate[day.key]
                     val isToday = day == state.today
-                    val hover = rememberHoverPressState(
-                        hoverScale = 1.07f,
-                        pressScale = 0.92f
-                    )
                     val bgColor = when (record?.parsedStatus) {
                         DoseStatus.TAKEN -> status.takenBg
                         DoseStatus.MISSED -> status.missedBg
-                        null -> if (isToday) status.pendingBg else MaterialTheme.colorScheme.surfaceVariant
+                        null -> if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
                     }
                     val fgColor = when (record?.parsedStatus) {
                         DoseStatus.TAKEN -> status.takenFg
                         DoseStatus.MISSED -> status.missedFg
-                        null -> if (isToday) status.pendingFg else MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                    val border = when {
-                        isToday && record == null -> BorderStroke(1.5.dp, status.pendingBorder)
-                        record?.parsedStatus == DoseStatus.TAKEN -> BorderStroke(1.dp, status.takenBorder)
-                        record?.parsedStatus == DoseStatus.MISSED -> BorderStroke(1.dp, status.missedBorder)
-                        else -> BorderStroke(1.dp, Color.Transparent)
+                        null -> if (isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                     }
 
                     Column(
@@ -792,37 +661,31 @@ private fun SevenDayStripCard(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .hoverScaleAndCursor(hover)
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable(
-                                interactionSource = hover.interactionSource,
-                                indication = androidx.compose.material3.ripple(),
-                                onClick = { onDayTap(day) }
-                            )
-                            .padding(vertical = 6.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onDayTap(day) }
+                            .padding(vertical = 4.dp)
                             .testTag("strip_day_${day.key}")
                     ) {
                         Text(
                             text = strings.weekdayShort.getOrElse(day.dayOfWeekIndex()) { "" },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Clip
+                            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1
                         )
-                        Surface(
-                            modifier = Modifier.size(38.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            color = bgColor,
-                            border = border
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(bgColor),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = day.day.localizeDigits(language),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = fgColor,
-                                    fontWeight = if (isToday || record != null) FontWeight.Bold else FontWeight.Medium
-                                )
-                            }
+                            Text(
+                                text = day.day.localizeDigits(language),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = fgColor,
+                                fontWeight = if (isToday || record != null) FontWeight.Bold else FontWeight.Medium
+                            )
                         }
                     }
                 }
@@ -841,9 +704,8 @@ private fun PermissionBannerCard(
     testTag: String
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -853,8 +715,8 @@ private fun PermissionBannerCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .size(40.dp)
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
@@ -862,7 +724,7 @@ private fun PermissionBannerCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -880,12 +742,12 @@ private fun PermissionBannerCard(
             }
             Button(
                 onClick = onAction,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(50),
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag(testTag)
             ) {
-                Text(text = buttonText, style = MaterialTheme.typography.labelLarge)
+                Text(text = buttonText, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             }
         }
     }
