@@ -20,12 +20,10 @@ import java.net.URL
 data class ReleaseInfo(
     val tagName: String,
     val title: String,
-    val notes: String,
     val publishedAt: String,
     val apkName: String,
     val apkSizeBytes: Long,
-    val apkDownloadUrl: String,
-    val apkApiAssetUrl: String
+    val apkDownloadUrl: String
 ) {
     val cleanVersion: String
         get() = tagName.removePrefix("v").removePrefix("V").trim()
@@ -49,7 +47,6 @@ sealed interface UpdateCheckResult {
     ) : UpdateCheckResult
 
     data class Error(
-        val isAuthError: Boolean,
         val isNotFoundOrEmpty: Boolean,
         val detail: String
     ) : UpdateCheckResult
@@ -98,15 +95,13 @@ object AppUpdateManager {
             .ifEmpty { listOf(0) }
     }
 
-    suspend fun checkForUpdates(
-        githubToken: String
-    ): UpdateCheckResult = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdates(): UpdateCheckResult = withContext(Dispatchers.IO) {
         val endpoint = "$GITHUB_API_BASE/repos/$repoSlug/releases?per_page=10"
         var conn: HttpURLConnection? = null
         try {
             val url = URL(endpoint)
             if (url.protocol != "https") {
-                return@withContext UpdateCheckResult.Error(false, false, "HTTPS required")
+                return@withContext UpdateCheckResult.Error(false, "HTTPS required")
             }
             conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
@@ -115,10 +110,6 @@ object AppUpdateManager {
                 setRequestProperty("Accept", "application/vnd.github+json")
                 setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
                 setRequestProperty("User-Agent", "ARTCare-Android/$currentVersionName")
-                val cleanToken = githubToken.trim()
-                if (cleanToken.isNotEmpty()) {
-                    setRequestProperty("Authorization", "Bearer $cleanToken")
-                }
             }
 
             val code = conn.responseCode
@@ -128,7 +119,6 @@ object AppUpdateManager {
                     val releases = parseReleasesJson(body)
                     if (releases.isEmpty()) {
                         return@withContext UpdateCheckResult.Error(
-                            isAuthError = false,
                             isNotFoundOrEmpty = true,
                             detail = "No releases published yet"
                         )
@@ -140,31 +130,15 @@ object AppUpdateManager {
                         UpdateCheckResult.UpToDate(releases)
                     }
                 }
-                HttpURLConnection.HTTP_UNAUTHORIZED, HttpURLConnection.HTTP_FORBIDDEN -> {
-                    UpdateCheckResult.Error(
-                        isAuthError = true,
-                        isNotFoundOrEmpty = false,
-                        detail = "HTTP $code"
-                    )
-                }
                 HttpURLConnection.HTTP_NOT_FOUND -> {
-                    UpdateCheckResult.Error(
-                        isAuthError = githubToken.isBlank(),
-                        isNotFoundOrEmpty = true,
-                        detail = "HTTP 404"
-                    )
+                    UpdateCheckResult.Error(isNotFoundOrEmpty = true, detail = "HTTP 404")
                 }
                 else -> {
-                    UpdateCheckResult.Error(
-                        isAuthError = false,
-                        isNotFoundOrEmpty = false,
-                        detail = "HTTP $code"
-                    )
+                    UpdateCheckResult.Error(isNotFoundOrEmpty = false, detail = "HTTP $code")
                 }
             }
         } catch (e: Exception) {
             UpdateCheckResult.Error(
-                isAuthError = false,
                 isNotFoundOrEmpty = false,
                 detail = e.localizedMessage ?: "Network error"
             )
@@ -176,12 +150,10 @@ object AppUpdateManager {
     suspend fun downloadApk(
         context: Context,
         release: ReleaseInfo,
-        githubToken: String,
         onProgress: (DownloadProgress) -> Unit
     ): Result<File> = withContext(Dispatchers.IO) {
         try {
             val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
-            // Keep cache tidy by removing older APKs
             updatesDir.listFiles()?.forEach { file ->
                 if (file.name.endsWith(".apk")) file.delete()
             }
@@ -191,8 +163,7 @@ object AppUpdateManager {
                 .let { if (it.endsWith(".apk", ignoreCase = true)) it else "ART-Care-${release.cleanVersion}.apk" }
             val targetFile = File(updatesDir, safeName)
 
-            val useApiAsset = githubToken.isNotBlank() && release.apkApiAssetUrl.startsWith("https://")
-            val initialUrl = if (useApiAsset) release.apkApiAssetUrl else release.apkDownloadUrl
+            val initialUrl = release.apkDownloadUrl
             if (!initialUrl.startsWith("https://")) {
                 return@withContext Result.failure(IllegalArgumentException("Invalid APK URL"))
             }
@@ -200,26 +171,18 @@ object AppUpdateManager {
             var currentUrl = initialUrl
             var redirectCount = 0
             var connection: HttpURLConnection? = null
-            var sendAuth = useApiAsset
 
             while (redirectCount < 6) {
                 val url = URL(currentUrl)
                 if (url.protocol != "https") {
                     return@withContext Result.failure(IllegalArgumentException("HTTPS required"))
                 }
-                val isGitHubHost = url.host.equals("api.github.com", ignoreCase = true) ||
-                    url.host.equals("github.com", ignoreCase = true)
-
                 connection = (url.openConnection() as HttpURLConnection).apply {
                     instanceFollowRedirects = false
                     requestMethod = "GET"
                     connectTimeout = CONNECT_TIMEOUT_MS
                     readTimeout = 30_000
                     setRequestProperty("User-Agent", "ARTCare-Android/$currentVersionName")
-                    if (sendAuth && isGitHubHost && githubToken.isNotBlank()) {
-                        setRequestProperty("Accept", "application/octet-stream")
-                        setRequestProperty("Authorization", "Bearer ${githubToken.trim()}")
-                    }
                 }
 
                 val responseCode = connection.responseCode
@@ -228,8 +191,6 @@ object AppUpdateManager {
                         ?: return@withContext Result.failure(IllegalStateException("Missing redirect URL"))
                     connection.disconnect()
                     currentUrl = location
-                    // Do not forward GitHub token across redirects to CDN/storage hosts
-                    sendAuth = false
                     redirectCount++
                     continue
                 }
@@ -319,12 +280,10 @@ object AppUpdateManager {
                 JSONObject().apply {
                     put("tag_name", rel.tagName)
                     put("name", rel.title)
-                    put("body", rel.notes)
                     put("published_at", rel.publishedAt)
                     put("apk_name", rel.apkName)
                     put("apk_size", rel.apkSizeBytes)
                     put("apk_download_url", rel.apkDownloadUrl)
-                    put("apk_api_url", rel.apkApiAssetUrl)
                 }
             )
         }
@@ -342,12 +301,10 @@ object AppUpdateManager {
                         ReleaseInfo(
                             tagName = obj.optString("tag_name"),
                             title = obj.optString("name"),
-                            notes = obj.optString("body"),
                             publishedAt = obj.optString("published_at"),
                             apkName = obj.optString("apk_name"),
                             apkSizeBytes = obj.optLong("apk_size", 0L),
-                            apkDownloadUrl = obj.optString("apk_download_url"),
-                            apkApiAssetUrl = obj.optString("apk_api_url")
+                            apkDownloadUrl = obj.optString("apk_download_url")
                         )
                     )
                 }
@@ -369,7 +326,6 @@ object AppUpdateManager {
             var apkName = ""
             var apkSize = 0L
             var apkDownloadUrl = ""
-            var apkApiUrl = ""
             if (assets != null) {
                 for (j in 0 until assets.length()) {
                     val asset = assets.optJSONObject(j) ?: continue
@@ -378,22 +334,18 @@ object AppUpdateManager {
                         apkName = name
                         apkSize = asset.optLong("size", 0L)
                         apkDownloadUrl = asset.optString("browser_download_url")
-                        apkApiUrl = asset.optString("url")
                         break
                     }
                 }
             }
-            val rawNotes = obj.optString("body").trim()
             result.add(
                 ReleaseInfo(
                     tagName = tag,
                     title = obj.optString("name").ifBlank { tag },
-                    notes = rawNotes,
                     publishedAt = obj.optString("published_at").take(10),
                     apkName = apkName,
                     apkSizeBytes = apkSize,
-                    apkDownloadUrl = apkDownloadUrl,
-                    apkApiAssetUrl = apkApiUrl
+                    apkDownloadUrl = apkDownloadUrl
                 )
             )
         }

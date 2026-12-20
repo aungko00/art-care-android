@@ -88,7 +88,7 @@ jobs:
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: "ART Care ${{ steps.version.outputs.tag }}"
-          generate_release_notes: true
+          body: "Bug fixes and stability improvements."
           make_latest: "true"
           files: dist/${{ steps.version.outputs.apk }}
         env:

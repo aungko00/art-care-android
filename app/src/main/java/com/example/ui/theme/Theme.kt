@@ -1,6 +1,5 @@
 package com.example.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +20,14 @@ enum class AppThemeMode(
     val swatchPrimary: Color,
     val notifAccentArgb: Int
 ) {
+    SOFT_INDIGO(
+        id = "soft_indigo",
+        isDarkDefault = false,
+        swatchCanvas = IndigoBackground,
+        swatchSurface = CardWhite,
+        swatchPrimary = IndigoPrimary,
+        notifAccentArgb = 0xFF3949AB.toInt()
+    ),
     LIGHT_GRAY(
         id = "light_gray",
         isDarkDefault = false,
@@ -45,14 +52,6 @@ enum class AppThemeMode(
         swatchPrimary = OlivePrimary,
         notifAccentArgb = 0xFF585D43.toInt()
     ),
-    SOFT_INDIGO(
-        id = "soft_indigo",
-        isDarkDefault = false,
-        swatchCanvas = IndigoBackground,
-        swatchSurface = CardWhite,
-        swatchPrimary = IndigoPrimary,
-        notifAccentArgb = 0xFF3949AB.toInt()
-    ),
     CALM_TEAL(
         id = "calm_teal",
         isDarkDefault = false,
@@ -60,19 +59,11 @@ enum class AppThemeMode(
         swatchSurface = CardWhite,
         swatchPrimary = TealPrimary,
         notifAccentArgb = 0xFF0D7A72.toInt()
-    ),
-    SYSTEM_AUTO(
-        id = "system_auto",
-        isDarkDefault = false,
-        swatchCanvas = Color(0xFFE4E6EB),
-        swatchSurface = CardWhite,
-        swatchPrimary = Color(0xFF4B5563),
-        notifAccentArgb = 0xFF2E343B.toInt()
     );
 
     companion object {
         fun fromId(id: String?): AppThemeMode =
-            entries.firstOrNull { it.id == id } ?: LIGHT_GRAY
+            entries.firstOrNull { it.id == id } ?: SOFT_INDIGO
     }
 }
 
@@ -233,23 +224,23 @@ private val ArtCareShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp)
 )
 
-fun resolveIsDark(themeMode: AppThemeMode, systemDark: Boolean): Boolean = when (themeMode) {
-    AppThemeMode.DARK_GRAPHITE -> true
-    AppThemeMode.SYSTEM_AUTO -> systemDark
-    else -> false
-}
+fun resolveIsDark(themeMode: AppThemeMode): Boolean =
+    themeMode == AppThemeMode.DARK_GRAPHITE
 
 @Composable
 fun ArtCareTheme(
-    themeMode: AppThemeMode = AppThemeMode.LIGHT_GRAY,
+    themeMode: AppThemeMode = AppThemeMode.SOFT_INDIGO,
     isMyanmar: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val systemDark = isSystemInDarkTheme()
     val colorScheme: ColorScheme
     val statusPalette: StatusPalette
 
     when (themeMode) {
+        AppThemeMode.SOFT_INDIGO -> {
+            colorScheme = SoftIndigoColorScheme
+            statusPalette = IndigoStatusPalette
+        }
         AppThemeMode.LIGHT_GRAY -> {
             colorScheme = LightGrayColorScheme
             statusPalette = LightStatusPalette
@@ -262,22 +253,9 @@ fun ArtCareTheme(
             colorScheme = WarmOliveColorScheme
             statusPalette = OliveStatusPalette
         }
-        AppThemeMode.SOFT_INDIGO -> {
-            colorScheme = SoftIndigoColorScheme
-            statusPalette = IndigoStatusPalette
-        }
         AppThemeMode.CALM_TEAL -> {
             colorScheme = CalmTealColorScheme
             statusPalette = TealStatusPalette
-        }
-        AppThemeMode.SYSTEM_AUTO -> {
-            if (systemDark) {
-                colorScheme = DarkGrayColorScheme
-                statusPalette = DarkStatusPalette
-            } else {
-                colorScheme = LightGrayColorScheme
-                statusPalette = LightStatusPalette
-            }
         }
     }
 

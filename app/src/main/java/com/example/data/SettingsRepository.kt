@@ -25,13 +25,11 @@ data class UserSettings(
     val snoozeMinutes: Int = 15,
     val soundEnabled: Boolean = true,
     val vibrationEnabled: Boolean = true,
-    val themeMode: AppThemeMode = AppThemeMode.LIGHT_GRAY,
+    val themeMode: AppThemeMode = AppThemeMode.SOFT_INDIGO,
     val voiceReminderEnabled: Boolean = true,
     val voiceLanguageCode: String = AppLanguage.MYANMAR.code,
     val selectedVoiceId: String = "female_warm",
-    val autoCheckUpdates: Boolean = true,
     val skippedVersionTag: String = "",
-    val githubToken: String = "",
     val cachedReleasesJson: String = ""
 ) {
     val voiceLanguage: AppLanguage
@@ -53,9 +51,7 @@ class SettingsRepository(private val context: Context) {
         val VOICE_REMINDER_ENABLED = booleanPreferencesKey("voice_reminder_enabled")
         val VOICE_LANGUAGE_CODE = stringPreferencesKey("voice_language_code")
         val SELECTED_VOICE_ID = stringPreferencesKey("selected_voice_id")
-        val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
         val SKIPPED_VERSION_TAG = stringPreferencesKey("skipped_version_tag")
-        val GITHUB_TOKEN = stringPreferencesKey("github_token")
         val CACHED_RELEASES_JSON = stringPreferencesKey("cached_releases_json")
     }
 
@@ -74,9 +70,7 @@ class SettingsRepository(private val context: Context) {
             voiceReminderEnabled = prefs[Keys.VOICE_REMINDER_ENABLED] ?: true,
             voiceLanguageCode = prefs[Keys.VOICE_LANGUAGE_CODE] ?: AppLanguage.MYANMAR.code,
             selectedVoiceId = prefs[Keys.SELECTED_VOICE_ID] ?: "female_warm",
-            autoCheckUpdates = prefs[Keys.AUTO_CHECK_UPDATES] ?: true,
             skippedVersionTag = prefs[Keys.SKIPPED_VERSION_TAG] ?: "",
-            githubToken = prefs[Keys.GITHUB_TOKEN] ?: "",
             cachedReleasesJson = prefs[Keys.CACHED_RELEASES_JSON] ?: ""
         )
     }
@@ -150,21 +144,9 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun setAutoCheckUpdates(enabled: Boolean) {
-        context.artCareDataStore.edit { prefs ->
-            prefs[Keys.AUTO_CHECK_UPDATES] = enabled
-        }
-    }
-
     suspend fun setSkippedVersionTag(tag: String) {
         context.artCareDataStore.edit { prefs ->
             prefs[Keys.SKIPPED_VERSION_TAG] = tag
-        }
-    }
-
-    suspend fun setGithubToken(token: String) {
-        context.artCareDataStore.edit { prefs ->
-            prefs[Keys.GITHUB_TOKEN] = token.trim()
         }
     }
 

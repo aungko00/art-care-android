@@ -204,7 +204,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     settings.reminderMinute
                 )
             }
-            if (settings.autoCheckUpdates && !didAutoCheckThisSession) {
+            if (!didAutoCheckThisSession) {
                 didAutoCheckThisSession = true
                 checkForUpdates(manual = false)
             }
@@ -490,20 +490,6 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun setAutoCheckUpdates(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsRepo.setAutoCheckUpdates(enabled)
-        }
-    }
-
-    fun saveGithubToken(token: String) {
-        viewModelScope.launch {
-            settingsRepo.setGithubToken(token)
-            val settings = settingsRepo.getCurrentSettings()
-            _toastMessage.emit(upgradeStringsFor(settings.language).updateTokenSaved)
-        }
-    }
-
     fun checkForUpdates(manual: Boolean = true) {
         if (_updateState.value.isChecking) return
         viewModelScope.launch {
@@ -514,7 +500,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 statusMessage = null,
                 statusIsError = false
             )
-            when (val result = AppUpdateManager.checkForUpdates(settings.githubToken)) {
+            when (val result = AppUpdateManager.checkForUpdates()) {
                 is UpdateCheckResult.UpdateAvailable -> {
                     settingsRepo.setCachedReleasesJson(AppUpdateManager.serializeReleases(result.history))
                     val skipped = !manual && result.release.tagName == settings.skippedVersionTag
@@ -541,10 +527,10 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     )
                 }
                 is UpdateCheckResult.Error -> {
-                    val message = when {
-                        result.isAuthError -> upStrings.updateErrorAuth
-                        result.isNotFoundOrEmpty -> upStrings.updateErrorNoRelease
-                        else -> upStrings.updateErrorNetwork
+                    val message = if (result.isNotFoundOrEmpty) {
+                        upStrings.updateErrorNoRelease
+                    } else {
+                        upStrings.updateErrorNetwork
                     }
                     _updateState.value = _updateState.value.copy(
                         isChecking = false,
@@ -570,7 +556,6 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
             val result = AppUpdateManager.downloadApk(
                 context = app,
                 release = release,
-                githubToken = settings.githubToken,
                 onProgress = { progress ->
                     _updateState.value = _updateState.value.copy(downloadProgress = progress)
                 }

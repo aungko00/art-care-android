@@ -86,7 +86,6 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TodayScreen
 import com.example.ui.theme.ArtCareTheme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.view.WindowCompat
 import com.example.i18n.upgradeStringsFor
 import com.example.ui.components.UpdateAvailableDialog
@@ -100,8 +99,7 @@ class MainActivity : ComponentActivity() {
             val viewModel: MedicationViewModel = viewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val strings = remember(state.settings.language) { stringsFor(state.settings.language) }
-            val systemDark = isSystemInDarkTheme()
-            val isDark = resolveIsDark(state.settings.themeMode, systemDark)
+            val isDark = resolveIsDark(state.settings.themeMode)
 
             DisposableEffect(isDark) {
                 val controller = WindowCompat.getInsetsController(window, window.decorView)
@@ -418,8 +416,6 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
                                 onTestSpokenReminder = viewModel::testSpokenReminder,
                                 onInstallVoiceData = viewModel::openInstallVoiceData,
                                 onCheckUpdates = { viewModel.checkForUpdates(manual = true) },
-                                onToggleAutoCheckUpdates = viewModel::setAutoCheckUpdates,
-                                onSaveGithubToken = viewModel::saveGithubToken,
                                 onRequestNotificationPermission = requestNotificationPermission,
                                 onOpenExactAlarmSettings = openExactAlarmSettings,
                                 onClearAllRecords = viewModel::clearAllRecords

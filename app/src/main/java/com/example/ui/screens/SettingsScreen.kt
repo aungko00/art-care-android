@@ -105,8 +105,6 @@ fun SettingsScreen(
     onTestSpokenReminder: () -> Unit,
     onInstallVoiceData: () -> Unit,
     onCheckUpdates: () -> Unit,
-    onToggleAutoCheckUpdates: (Boolean) -> Unit,
-    onSaveGithubToken: (String) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
     onClearAllRecords: () -> Unit,
@@ -353,13 +351,9 @@ fun SettingsScreen(
                                 isChecking = state.updateState.isChecking,
                                 statusMessage = state.updateState.statusMessage,
                                 statusIsError = state.updateState.statusIsError,
-                                autoCheckEnabled = state.settings.autoCheckUpdates,
-                                savedToken = state.settings.githubToken,
                                 releaseHistory = state.updateState.releaseHistory,
                                 upgradeStrings = upStrings,
-                                onCheckUpdates = onCheckUpdates,
-                                onToggleAutoCheck = onToggleAutoCheckUpdates,
-                                onSaveToken = onSaveGithubToken
+                                onCheckUpdates = onCheckUpdates
                             )
 
                             SettingsSubTab.PRIVACY -> SettingsSection(title = strings.settingsSectionGeneral) {

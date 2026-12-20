@@ -3,6 +3,7 @@ package com.example.voice
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
@@ -21,8 +22,9 @@ enum class TtsLanguageStatus {
 }
 
 /**
- * Shared offline-first Text-to-Speech engine for ART Care.
- * Speaks dose alerts in any independently selected language with Male / Female / AI profiles.
+ * Shared on-device Text-to-Speech engine for ART Care.
+ * Prefers Google Speech Services neural/natural voices, applies natural vocal cadence,
+ * and never reads non-English text using a mismatched English voice.
  */
 class VoiceReminderManager private constructor(private val appContext: Context) {
 
@@ -42,7 +44,8 @@ class VoiceReminderManager private constructor(private val appContext: Context) 
     @Synchronized
     private fun ensureEngine() {
         if (tts != null) return
-        tts = TextToSpeech(appContext) { status ->
+        val preferredEngine = resolvePreferredEngine()
+        val initListener = TextToSpeech.OnInitListener { status ->
             isInitialized = (status == TextToSpeech.SUCCESS)
             _engineReady.value = isInitialized
             if (isInitialized) {
@@ -74,6 +77,21 @@ class VoiceReminderManager private constructor(private val appContext: Context) 
                 }
             }
         }
+        tts = if (preferredEngine != null) {
+            TextToSpeech(appContext, initListener, preferredEngine)
+        } else {
+            TextToSpeech(appContext, initListener)
+        }
+    }
+
+    private fun resolvePreferredEngine(): String? {
+        return try {
+            val googlePkg = "com.google.android.tts"
+            appContext.packageManager.getPackageInfo(googlePkg, 0)
+            googlePkg
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun warmup() {
@@ -98,7 +116,6 @@ class VoiceReminderManager private constructor(private val appContext: Context) 
             TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE -> TtsLanguageStatus.READY
             TextToSpeech.LANG_MISSING_DATA -> TtsLanguageStatus.MISSING_DATA
             else -> {
-                // Retry with language-only locale (e.g., "my" instead of "my-MM")
                 val fallback = try {
                     engine.isLanguageAvailable(Locale(language.code))
                 } catch (_: Exception) {
@@ -158,13 +175,30 @@ class VoiceReminderManager private constructor(private val appContext: Context) 
                 langResult = engine.setLanguage(Locale(language.code))
             }
 
-            // Pick best matching installed device voice for category (female/male/AI)
-            val matchedVoice = selectBestVoice(engine, language, profile)
-            if (matchedVoice != null) {
-                engine.voice = matchedVoice
+            // Never speak Burmese/Asian text using a mismatched default English voice
+            if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+                _languageStatus.value = _languageStatus.value + (
+                    language to if (langResult == TextToSpeech.LANG_MISSING_DATA) {
+                        TtsLanguageStatus.MISSING_DATA
+                    } else {
+                        TtsLanguageStatus.UNSUPPORTED
+                    }
+                )
+                _playingVoiceId.value = null
+                if (isAlarm) {
+                    playGentleFallbackChime()
+                }
+                return
             }
 
-            engine.setPitch(profile.pitch)
+            val matchedVoice = selectBestNaturalVoice(engine, language, profile)
+            if (matchedVoice != null) {
+                engine.voice = matchedVoice
+                // When a real distinct voice is selected, keep pitch very natural
+                engine.setPitch(profile.pitch.coerceIn(0.92f, 1.06f))
+            } else {
+                engine.setPitch(profile.pitch)
+            }
             engine.setSpeechRate(profile.speechRate)
 
             engine.setAudioAttributes(
@@ -180,8 +214,7 @@ class VoiceReminderManager private constructor(private val appContext: Context) 
             engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
 
             if (isAlarm) {
-                // Repeat once politely after a brief pause so the user doesn't miss it
-                engine.playSilentUtterance(900L, TextToSpeech.QUEUE_ADD, "${utteranceId}_gap")
+                engine.playSilentUtterance(1100L, TextToSpeech.QUEUE_ADD, "${utteranceId}_gap")
                 engine.speak(text, TextToSpeech.QUEUE_ADD, null, "${utteranceId}_repeat")
             }
         } catch (_: Exception) {
@@ -189,7 +222,7 @@ class VoiceReminderManager private constructor(private val appContext: Context) 
         }
     }
 
-    private fun selectBestVoice(
+    private fun selectBestNaturalVoice(
         engine: TextToSpeech,
         language: AppLanguage,
         profile: VoiceProfile
@@ -203,20 +236,36 @@ class VoiceReminderManager private constructor(private val appContext: Context) 
         }
         if (available.isEmpty()) return null
 
-        val offline = available.filter { !it.isNetworkConnectionRequired }.ifEmpty { available }
+        // Score higher for natural/high-quality Google neural/wavenet voices matching gender hints
+        val maleHints = listOf("male", "-m-", "_m_", "man", "baritone")
+        val femaleHints = listOf("female", "-f-", "_f_", "woman", "soprano")
 
-        val maleHints = listOf("male", "-m-", "_m_", "man", "baritone", "b", "d", "f")
-        val femaleHints = listOf("female", "-f-", "_f_", "woman", "soprano", "a", "c", "e")
-
-        val preferred = offline.firstOrNull { voice ->
+        return available.maxByOrNull { voice ->
             val lower = voice.name.lowercase(Locale.ROOT)
-            if (profile.prefersMaleHints) {
+            var score = voice.quality
+            if (lower.contains("neural") || lower.contains("wavenet") || lower.contains("studio")) {
+                score += 200
+            }
+            if (!voice.isNetworkConnectionRequired) {
+                score += 80
+            }
+            val matchesGender = if (profile.prefersMaleHints) {
                 maleHints.any { lower.contains(it) } && !lower.contains("female")
             } else {
                 femaleHints.any { lower.contains(it) }
             }
+            if (matchesGender) score += 120
+            score
         }
-        return preferred ?: offline.firstOrNull()
+    }
+
+    private fun playGentleFallbackChime() {
+        try {
+            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            RingtoneManager.getRingtone(appContext, uri)?.play()
+        } catch (_: Exception) {
+            // Safe ignore
+        }
     }
 
     fun stop() {
@@ -246,7 +295,6 @@ class VoiceReminderManager private constructor(private val appContext: Context) 
                 }
                 context.startActivity(intent)
             } catch (_: Exception) {
-                // Fallback to system TTS settings if install activity is unavailable
                 try {
                     val fallback = Intent("com.android.settings.TTS_SETTINGS").apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

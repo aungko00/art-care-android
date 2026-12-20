@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Refresh
@@ -25,10 +24,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.i18n.UpgradeStrings
@@ -53,20 +48,14 @@ fun SettingsUpdatesTabContent(
     isChecking: Boolean,
     statusMessage: String?,
     statusIsError: Boolean,
-    autoCheckEnabled: Boolean,
-    savedToken: String,
     releaseHistory: List<ReleaseInfo>,
     upgradeStrings: UpgradeStrings,
-    onCheckUpdates: () -> Unit,
-    onToggleAutoCheck: (Boolean) -> Unit,
-    onSaveToken: (String) -> Unit
+    onCheckUpdates: () -> Unit
 ) {
     val status = MaterialTheme.statusColors
-    var tokenInput by remember(savedToken) { mutableStateOf(savedToken) }
-    var showTokenBox by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Section header styled after screenshot 2
+        // Section header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -99,7 +88,7 @@ fun SettingsUpdatesTabContent(
             )
         }
 
-        // Main Version & Check Card
+        // Main Version & Check Card (auto-check on launch is always enabled)
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -180,120 +169,7 @@ fun SettingsUpdatesTabContent(
             }
         }
 
-        // Auto-check toggle & Private repo token
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 54.dp)
-                        .clickable { onToggleAutoCheck(!autoCheckEnabled) }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = upgradeStrings.updateAutoCheckTitle,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = upgradeStrings.updateAutoCheckDesc,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = autoCheckEnabled,
-                        onCheckedChange = onToggleAutoCheck,
-                        modifier = Modifier.testTag("auto_check_updates_switch")
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clickable { showTokenBox = !showTokenBox }
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
-                        .testTag("toggle_github_token_row"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Key,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = upgradeStrings.updateTokenTitle,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Icon(
-                        imageVector = if (showTokenBox) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                AnimatedVisibility(visible = showTokenBox) {
-                    Column(
-                        modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = upgradeStrings.updatePrivateNote,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OutlinedTextField(
-                                value = tokenInput,
-                                onValueChange = { tokenInput = it },
-                                placeholder = { Text(upgradeStrings.updateTokenHint, style = MaterialTheme.typography.bodySmall) },
-                                visualTransformation = PasswordVisualTransformation(),
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("github_token_input")
-                            )
-                            OutlinedButton(
-                                onClick = { onSaveToken(tokenInput) },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .heightIn(min = 50.dp)
-                                    .testTag("github_token_save_button")
-                            ) {
-                                Text(upgradeStrings.updateTokenSave)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Expandable persistent Release History (matching screenshot 2!)
+        // Expandable persistent Release History (clean localized bug-fix notes only, no GitHub links)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -333,6 +209,7 @@ fun SettingsUpdatesTabContent(
                         release = release,
                         isCurrent = release.cleanVersion == AppUpdateManager.currentVersionName,
                         currentBadge = upgradeStrings.updateCurrentBadge,
+                        bugFixNote = upgradeStrings.updateBugFixesOnly,
                         initiallyExpanded = index == 0
                     )
                 }
@@ -346,6 +223,7 @@ private fun ReleaseHistoryAccordionCard(
     release: ReleaseInfo,
     isCurrent: Boolean,
     currentBadge: String,
+    bugFixNote: String,
     initiallyExpanded: Boolean
 ) {
     val status = MaterialTheme.statusColors
@@ -393,13 +271,15 @@ private fun ReleaseHistoryAccordionCard(
                             }
                         }
                     }
-                    Text(
-                        text = release.publishedAt.ifBlank { release.title },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (release.publishedAt.isNotBlank()) {
+                        Text(
+                            text = release.publishedAt,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
                 Icon(
                     imageVector = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
@@ -409,7 +289,7 @@ private fun ReleaseHistoryAccordionCard(
             }
             AnimatedVisibility(visible = expanded) {
                 Text(
-                    text = release.notes.ifBlank { release.title },
+                    text = bugFixNote,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )

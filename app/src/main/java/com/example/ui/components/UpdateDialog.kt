@@ -193,12 +193,11 @@ fun UpdateAvailableDialog(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 64.dp, max = 180.dp)
+                            .heightIn(min = 52.dp, max = 140.dp)
                     ) {
-                        val notesText = release.notes.ifBlank { release.title }
                         Text(
-                            text = notesText,
-                            style = MaterialTheme.typography.bodySmall,
+                            text = upgradeStrings.updateBugFixesOnly,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier
                                 .verticalScroll(rememberScrollState())
