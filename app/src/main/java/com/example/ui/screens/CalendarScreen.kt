@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -371,26 +372,26 @@ private fun CalendarDayCell(
         hoverScale = 1.08f,
         pressScale = 0.92f
     )
+    val onTakenSolid = if (status.takenFg.luminance() > 0.45f) Color(0xFF062619) else Color.White
+    val onMissedSolid = if (status.missedFg.luminance() > 0.45f) Color(0xFF330A13) else Color.White
     val bgColor = when {
-        record?.parsedStatus == DoseStatus.TAKEN -> status.takenBg
-        record?.parsedStatus == DoseStatus.MISSED -> status.missedBg
+        record?.parsedStatus == DoseStatus.TAKEN -> status.takenFg
+        record?.parsedStatus == DoseStatus.MISSED -> status.missedFg
         isToday -> status.pendingBg
-        isFuture -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        isFuture -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
         hover.isHovered -> MaterialTheme.colorScheme.primaryContainer
         else -> Color.Transparent
     }
     val borderStroke = when {
-        isToday -> BorderStroke(2.dp, if (record?.parsedStatus == DoseStatus.TAKEN) status.takenFg else MaterialTheme.colorScheme.primary)
+        isToday -> BorderStroke(2.2.dp, if (record?.parsedStatus == DoseStatus.TAKEN) status.takenBorder else MaterialTheme.colorScheme.primary)
         hover.isHovered && !isFuture -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-        record?.parsedStatus == DoseStatus.TAKEN -> BorderStroke(1.dp, status.takenBorder)
-        record?.parsedStatus == DoseStatus.MISSED -> BorderStroke(1.dp, status.missedBorder)
         else -> null
     }
     val textColor = when {
-        record?.parsedStatus == DoseStatus.TAKEN -> status.takenFg
-        record?.parsedStatus == DoseStatus.MISSED -> status.missedFg
+        record?.parsedStatus == DoseStatus.TAKEN -> onTakenSolid
+        record?.parsedStatus == DoseStatus.MISSED -> onMissedSolid
         isToday -> status.pendingFg
-        isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+        isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
         else -> MaterialTheme.colorScheme.onSurface
     }
 

@@ -68,23 +68,24 @@ fun DoseTimePickerDialog(
             }
         },
         confirmButton = {
-            Button(
+            ArtPrimaryButton(
+                text = strings.settingsSave,
+                fullWidth = false,
                 onClick = { onConfirm(clockState.hour, clockState.minute) },
-                shape = RoundedCornerShape(50),
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("time_picker_save_button")
-            ) {
-                Text(strings.settingsSave, fontWeight = FontWeight.SemiBold)
-            }
+                testTag = "time_picker_save_button"
+            )
         },
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(strings.settingsCancel)
+                Text(
+                    text = strings.settingsCancel,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         }
     )

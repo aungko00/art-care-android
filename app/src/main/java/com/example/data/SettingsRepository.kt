@@ -29,6 +29,8 @@ data class UserSettings(
     val voiceReminderEnabled: Boolean = true,
     val voiceLanguageCode: String = AppLanguage.MYANMAR.code,
     val selectedVoiceId: String = "female_warm",
+    val selectedToneUri: String = "",
+    val selectedToneTitle: String = "",
     val skippedVersionTag: String = "",
     val cachedReleasesJson: String = ""
 ) {
@@ -51,6 +53,8 @@ class SettingsRepository(private val context: Context) {
         val VOICE_REMINDER_ENABLED = booleanPreferencesKey("voice_reminder_enabled")
         val VOICE_LANGUAGE_CODE = stringPreferencesKey("voice_language_code")
         val SELECTED_VOICE_ID = stringPreferencesKey("selected_voice_id")
+        val SELECTED_TONE_URI = stringPreferencesKey("selected_tone_uri")
+        val SELECTED_TONE_TITLE = stringPreferencesKey("selected_tone_title")
         val SKIPPED_VERSION_TAG = stringPreferencesKey("skipped_version_tag")
         val CACHED_RELEASES_JSON = stringPreferencesKey("cached_releases_json")
     }
@@ -70,6 +74,8 @@ class SettingsRepository(private val context: Context) {
             voiceReminderEnabled = prefs[Keys.VOICE_REMINDER_ENABLED] ?: true,
             voiceLanguageCode = prefs[Keys.VOICE_LANGUAGE_CODE] ?: AppLanguage.MYANMAR.code,
             selectedVoiceId = prefs[Keys.SELECTED_VOICE_ID] ?: "female_warm",
+            selectedToneUri = prefs[Keys.SELECTED_TONE_URI] ?: "",
+            selectedToneTitle = prefs[Keys.SELECTED_TONE_TITLE] ?: "",
             skippedVersionTag = prefs[Keys.SKIPPED_VERSION_TAG] ?: "",
             cachedReleasesJson = prefs[Keys.CACHED_RELEASES_JSON] ?: ""
         )
@@ -141,6 +147,13 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSelectedVoiceId(voiceId: String) {
         context.artCareDataStore.edit { prefs ->
             prefs[Keys.SELECTED_VOICE_ID] = voiceId
+        }
+    }
+
+    suspend fun setSelectedTone(uriString: String, title: String) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.SELECTED_TONE_URI] = uriString
+            prefs[Keys.SELECTED_TONE_TITLE] = title
         }
     }
 

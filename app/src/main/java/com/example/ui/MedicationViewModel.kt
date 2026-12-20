@@ -18,6 +18,8 @@ import com.example.update.AppUpdateManager
 import com.example.update.DownloadProgress
 import com.example.update.ReleaseInfo
 import com.example.update.UpdateCheckResult
+import com.example.voice.ReminderTone
+import com.example.voice.ReminderToneManager
 import com.example.voice.TtsLanguageStatus
 import com.example.voice.VoiceCatalog
 import com.example.voice.VoiceProfile
@@ -85,6 +87,8 @@ data class ArtCareUiState(
     val monthStats: MonthStats = MonthStats(),
     val last7Days: List<DateKey> = emptyList(),
     val playingVoiceId: String? = null,
+    val playingToneUri: String? = null,
+    val availableTones: List<ReminderTone> = emptyList(),
     val voiceLanguageStatus: TtsLanguageStatus = TtsLanguageStatus.CHECKING,
     val updateState: UpdateUiState = UpdateUiState()
 ) {
@@ -114,6 +118,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
     private val doseRepo = app.doseRepository
     private val settingsRepo = app.settingsRepository
     private val voiceManager = VoiceReminderManager.getInstance(application)
+    private val toneManager = ReminderToneManager.getInstance(application)
 
     private val navState = MutableStateFlow(
         LocalNavState(
@@ -135,17 +140,17 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         doseRepo.allRecords,
         settingsRepo.settingsFlow,
         navState,
-        voiceManager.playingVoiceId,
-        voiceManager.languageStatus,
+        toneManager.playingToneUri,
+        toneManager.tones,
         _updateState
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val records = values[0] as List<DoseRecord>
         val settings = values[1] as UserSettings
         val nav = values[2] as LocalNavState
-        val playingId = values[3] as String?
+        val playingTone = values[3] as String?
         @Suppress("UNCHECKED_CAST")
-        val ttsStatuses = values[4] as Map<AppLanguage, TtsLanguageStatus>
+        val tones = values[4] as List<ReminderTone>
         val updateUi = values[5] as UpdateUiState
 
         val today = nav.todaySnapshot
@@ -177,8 +182,8 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
             adherence30Days = adherence30,
             monthStats = monthStats,
             last7Days = last7,
-            playingVoiceId = playingId,
-            voiceLanguageStatus = ttsStatuses[settings.voiceLanguage] ?: TtsLanguageStatus.CHECKING,
+            playingToneUri = playingTone,
+            availableTones = tones,
             updateState = updateUi.copy(releaseHistory = cachedHistory)
         )
     }.stateIn(
@@ -193,9 +198,10 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
     )
 
     init {
-        voiceManager.warmup()
         viewModelScope.launch {
             val settings = settingsRepo.getCurrentSettings()
+            val upStrings = upgradeStringsFor(settings.language)
+            toneManager.loadTones(upStrings.toneDefaultNotifLabel, upStrings.toneDefaultAlarmLabel)
             NotificationHelper.ensureChannels(app, settings)
             if (settings.isReminderEnabled) {
                 AlarmScheduler.scheduleDailyReminder(
@@ -242,7 +248,8 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         if (subTab == SettingsSubTab.VOICE) {
             viewModelScope.launch {
                 val settings = settingsRepo.getCurrentSettings()
-                voiceManager.checkLanguageStatus(settings.voiceLanguage)
+                val upStrings = upgradeStringsFor(settings.language)
+                toneManager.loadTones(upStrings.toneDefaultNotifLabel, upStrings.toneDefaultAlarmLabel)
             }
         }
     }
@@ -272,6 +279,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
 
     fun confirmTodayTaken() {
         viewModelScope.launch {
+            toneManager.stop()
             voiceManager.stop()
             val settings = settingsRepo.getCurrentSettings()
             val today = DateKey.today()
@@ -393,19 +401,37 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun previewVoice(profile: VoiceProfile) {
+    fun selectTone(tone: ReminderTone) {
         viewModelScope.launch {
-            val settings = settingsRepo.getCurrentSettings()
-            voiceManager.previewVoice(settings.voiceLanguage, profile)
+            settingsRepo.setSelectedTone(tone.uriString, tone.title)
         }
     }
 
-    fun testSpokenReminder() {
+    fun previewTone(tone: ReminderTone) {
+        toneManager.previewTone(tone)
+    }
+
+    fun previewSelectedTone() {
         viewModelScope.launch {
             val settings = settingsRepo.getCurrentSettings()
-            val profile = VoiceCatalog.findById(settings.selectedVoiceId)
-            voiceManager.previewVoice(settings.voiceLanguage, profile)
+            val targetUri = toneManager.resolveEffectiveUri(settings.selectedToneUri)?.toString().orEmpty()
+            if (targetUri.isBlank()) return@launch
+            if (toneManager.playingToneUri.value == targetUri) {
+                toneManager.stop()
+            } else {
+                toneManager.previewTone(
+                    ReminderTone(
+                        uriString = targetUri,
+                        title = settings.selectedToneTitle,
+                        category = com.example.voice.ToneCategory.NOTIFICATION
+                    )
+                )
+            }
         }
+    }
+
+    fun stopTonePreview() {
+        toneManager.stop()
     }
 
     fun openInstallVoiceData() {
@@ -434,6 +460,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                     updated.reminderMinute
                 )
             } else {
+                toneManager.stop()
                 voiceManager.stop()
                 AlarmScheduler.cancelAll(app)
                 NotificationHelper.cancelReminder(app)
@@ -482,8 +509,8 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 isTest = true,
                 isRepost = false
             )
-            if (settings.voiceReminderEnabled) {
-                voiceManager.speakAlarmReminder(settings.voiceLanguage, settings.selectedVoiceId)
+            if (settings.soundEnabled) {
+                toneManager.playReminderTone(settings.selectedToneUri)
             }
             refreshClockAndPermissions()
             _toastMessage.emit(stringsFor(settings.language).settingsTestNotificationSent)

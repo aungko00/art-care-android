@@ -25,6 +25,7 @@ class DoseActionReceiver : BroadcastReceiver() {
 
                 when (action) {
                     NotificationHelper.ACTION_CONFIRM_TAKEN -> {
+                        com.example.voice.ReminderToneManager.getInstance(context).stop()
                         VoiceReminderManager.getInstance(context).stop()
                         app.doseRepository.markTaken(
                             dateKey = todayKey,
@@ -45,6 +46,7 @@ class DoseActionReceiver : BroadcastReceiver() {
                     }
 
                     NotificationHelper.ACTION_SNOOZE -> {
+                        com.example.voice.ReminderToneManager.getInstance(context).stop()
                         VoiceReminderManager.getInstance(context).stop()
                         AlarmScheduler.scheduleSnooze(context, settings.snoozeMinutes)
                         // Keep the notification visible in a calm snoozed state until confirmed

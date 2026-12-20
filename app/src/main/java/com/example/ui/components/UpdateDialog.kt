@@ -297,7 +297,11 @@ fun UpdateAvailableDialog(
                     downloadedApk != null -> upgradeStrings.updateInstallNow
                     else -> upgradeStrings.updateDownloadInstall
                 }
-                Button(
+                ArtPrimaryButton(
+                    text = primaryText,
+                    icon = if (downloadedApk != null) Icons.Rounded.InstallMobile else Icons.Rounded.Download,
+                    enabled = !isDownloading,
+                    isLoading = isDownloading,
                     onClick = {
                         if (downloadedApk != null) {
                             onInstallDownloaded(downloadedApk)
@@ -305,74 +309,29 @@ fun UpdateAvailableDialog(
                             onDownloadAndInstall()
                         }
                     },
-                    enabled = !isDownloading,
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .testTag("update_download_install_button")
-                ) {
-                    Icon(
-                        imageVector = if (downloadedApk != null) Icons.Rounded.InstallMobile else Icons.Rounded.Download,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = primaryText,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                    testTag = "update_download_install_button"
+                )
 
                 // Secondary actions: Skip & Later
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    OutlinedButton(
+                    ArtSecondaryButton(
+                        text = upgradeStrings.updateSkipVersion,
+                        icon = Icons.Rounded.SkipNext,
+                        enabled = !isDownloading,
                         onClick = onSkipVersion,
+                        modifier = Modifier.weight(1f),
+                        testTag = "update_skip_button"
+                    )
+                    ArtSecondaryButton(
+                        text = upgradeStrings.updateLater,
                         enabled = !isDownloading,
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("update_skip_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.SkipNext,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = upgradeStrings.updateSkipVersion,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    OutlinedButton(
                         onClick = onDismiss,
-                        enabled = !isDownloading,
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier
-                            .weight(0.7f)
-                            .heightIn(min = 48.dp)
-                            .testTag("update_later_button")
-                    ) {
-                        Text(
-                            text = upgradeStrings.updateLater,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1
-                        )
-                    }
+                        modifier = Modifier.weight(0.7f),
+                        testTag = "update_later_button"
+                    )
                 }
             }
         }

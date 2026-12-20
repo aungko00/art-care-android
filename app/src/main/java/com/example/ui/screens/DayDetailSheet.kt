@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,8 @@ import com.example.data.DoseRecord
 import com.example.data.DoseStatus
 import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
+import com.example.ui.components.ArtPrimaryButton
+import com.example.ui.components.ArtSecondaryButton
 import com.example.ui.components.hoverScaleAndCursor
 import com.example.ui.components.rememberHoverPressState
 import com.example.ui.theme.statusColors
@@ -126,15 +129,10 @@ fun DayDetailSheet(
                         modifier = Modifier.padding(16.dp)
                     )
                 }
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 50.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text(strings.dayDetailClose)
-                }
+                ArtSecondaryButton(
+                    text = strings.dayDetailClose,
+                    onClick = onDismiss
+                )
             } else {
                 // Status selector pills
                 Row(
@@ -145,9 +143,9 @@ fun DayDetailSheet(
                         selected = selectedStatus == DoseStatus.TAKEN,
                         label = strings.dayDetailMarkTaken,
                         icon = Icons.Rounded.CheckCircle,
-                        activeBg = statusColors.takenBg,
-                        activeFg = statusColors.takenFg,
-                        activeBorder = statusColors.takenBorder,
+                        activeBg = statusColors.takenFg,
+                        activeFg = if (statusColors.takenFg.luminance() > 0.45f) Color(0xFF062619) else Color.White,
+                        activeBorder = statusColors.takenFg,
                         onClick = { selectedStatus = DoseStatus.TAKEN },
                         testTag = "sheet_mark_taken",
                         modifier = Modifier.weight(1f)
@@ -156,9 +154,9 @@ fun DayDetailSheet(
                         selected = selectedStatus == DoseStatus.MISSED,
                         label = strings.dayDetailMarkMissed,
                         icon = Icons.Rounded.Close,
-                        activeBg = statusColors.missedBg,
-                        activeFg = statusColors.missedFg,
-                        activeBorder = statusColors.missedBorder,
+                        activeBg = statusColors.missedFg,
+                        activeFg = if (statusColors.missedFg.luminance() > 0.45f) Color(0xFF330A13) else Color.White,
+                        activeBorder = statusColors.missedFg,
                         onClick = { selectedStatus = DoseStatus.MISSED },
                         testTag = "sheet_mark_missed",
                         modifier = Modifier.weight(1f)
@@ -180,20 +178,18 @@ fun DayDetailSheet(
                 )
 
                 // Action buttons
-                Button(
+                ArtPrimaryButton(
+                    text = strings.dayDetailSave,
+                    icon = Icons.Rounded.CheckCircle,
+                    containerColor = if (selectedStatus == DoseStatus.TAKEN) statusColors.takenFg else MaterialTheme.colorScheme.primary,
+                    contentColor = if (selectedStatus == DoseStatus.TAKEN && statusColors.takenFg.luminance() > 0.45f) {
+                        Color(0xFF062619)
+                    } else {
+                        Color.White
+                    },
                     onClick = { onSave(selectedStatus, noteText) },
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .testTag("sheet_save_button")
-                ) {
-                    Text(
-                        text = strings.dayDetailSave,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    testTag = "sheet_save_button"
+                )
 
                 if (existingRecord != null) {
                     TextButton(

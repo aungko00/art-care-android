@@ -40,10 +40,9 @@ class ReminderReceiver : BroadcastReceiver() {
                         isTest = false,
                         isRepost = false
                     )
-                    if (settings.voiceReminderEnabled) {
-                        VoiceReminderManager.getInstance(context).speakAlarmReminder(
-                            language = settings.voiceLanguage,
-                            profileId = settings.selectedVoiceId
+                    if (settings.soundEnabled) {
+                        com.example.voice.ReminderToneManager.getInstance(context).playReminderTone(
+                            settings.selectedToneUri
                         )
                     }
                 }

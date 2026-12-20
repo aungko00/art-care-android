@@ -17,59 +17,59 @@ val CardWhite = Color(0xFFFFFFFF)
 val SurfaceMuted = Color(0xFFECEEF1)
 val SurfaceHigh = Color(0xFFE3E6EB)
 
-val InkPrimary = Color(0xFF1A1E23)
-val InkSecondary = Color(0xFF636B76)
-val OutlineSoft = Color(0xFFDFE3E8)
-val OutlineStrong = Color(0xFFC3C9D2)
+val InkPrimary = Color(0xFF0E1116)
+val InkSecondary = Color(0xFF343B46)
+val OutlineSoft = Color(0xFFD0D6DF)
+val OutlineStrong = Color(0xFFAAB3C0)
 
 // Matching Graphite & Silver Dark Palette
-val DarkSilverPrimary = Color(0xFFD9DEE5)
-val DarkOnSilverPrimary = Color(0xFF191C21)
+val DarkSilverPrimary = Color(0xFFE5EAF0)
+val DarkOnSilverPrimary = Color(0xFF14171C)
 val DarkGrayContainer = Color(0xFF292E36)
-val DarkOnGrayContainer = Color(0xFFE6EAF0)
+val DarkOnGrayContainer = Color(0xFFF1F4F8)
 val DarkBackground = Color(0xFF111317)
 val DarkSurface = Color(0xFF1A1D22)
 val DarkSurfaceMuted = Color(0xFF22262D)
 val DarkSurfaceHigh = Color(0xFF2B3038)
-val DarkInkPrimary = Color(0xFFECEFF3)
-val DarkInkSecondary = Color(0xFF9BA3AE)
-val DarkOutline = Color(0xFF343A44)
+val DarkInkPrimary = Color(0xFFF5F7FA)
+val DarkInkSecondary = Color(0xFFC4CBD6)
+val DarkOutline = Color(0xFF3C434F)
 
 // Warm Olive & Cream Palette (editorial paper aesthetic)
-val OlivePrimary = Color(0xFF585D43)
-val OliveDeep = Color(0xFF3E422E)
-val OliveBright = Color(0xFF727858)
-val OliveContainer = Color(0xFFECECE2)
-val OliveContainerStrong = Color(0xFFDDDEC9)
+val OlivePrimary = Color(0xFF474C34)
+val OliveDeep = Color(0xFF323624)
+val OliveBright = Color(0xFF62694A)
+val OliveContainer = Color(0xFFE7E8DB)
+val OliveContainerStrong = Color(0xFFD6D8C0)
 val OliveBackground = Color(0xFFF4F2EC)
 val OliveSurfaceMuted = Color(0xFFECE9E1)
-val OliveInkPrimary = Color(0xFF24261D)
-val OliveInkSecondary = Color(0xFF666959)
-val OliveOutline = Color(0xFFDCD8CC)
+val OliveInkPrimary = Color(0xFF151710)
+val OliveInkSecondary = Color(0xFF393C2F)
+val OliveOutline = Color(0xFFCFCABA)
 
 // Soft Indigo Palette (airy modern calm)
-val IndigoPrimary = Color(0xFF3949AB)
-val IndigoDeep = Color(0xFF263385)
-val IndigoBright = Color(0xFF5C6BC0)
-val IndigoContainer = Color(0xFFE8ECFB)
-val IndigoContainerStrong = Color(0xFFD5DDF7)
+val IndigoPrimary = Color(0xFF303F9F)
+val IndigoDeep = Color(0xFF1F2B78)
+val IndigoBright = Color(0xFF4E5EC4)
+val IndigoContainer = Color(0xFFE3E8FC)
+val IndigoContainerStrong = Color(0xFFCED6F5)
 val IndigoBackground = Color(0xFFF3F5FC)
-val IndigoSurfaceMuted = Color(0xFFE9EDF8)
-val IndigoInkPrimary = Color(0xFF1A1E33)
-val IndigoInkSecondary = Color(0xFF5A617B)
-val IndigoOutline = Color(0xFFD8DDF0)
+val IndigoSurfaceMuted = Color(0xFFE6EBF8)
+val IndigoInkPrimary = Color(0xFF101326)
+val IndigoInkSecondary = Color(0xFF2E3452)
+val IndigoOutline = Color(0xFFC7CFE8)
 
 // Calm Teal Palette (serene clinical calm)
-val TealPrimary = Color(0xFF0D7A72)
-val TealDeep = Color(0xFF075650)
-val TealBright = Color(0xFF2A9B92)
-val TealContainer = Color(0xFFE1F2F0)
-val TealContainerStrong = Color(0xFFCAE6E2)
+val TealPrimary = Color(0xFF0A6962)
+val TealDeep = Color(0xFF064A45)
+val TealBright = Color(0xFF1E8D84)
+val TealContainer = Color(0xFFD7EEEC)
+val TealContainerStrong = Color(0xFFBCDFDC)
 val TealBackground = Color(0xFFF4FAF9)
-val TealSurfaceMuted = Color(0xFFE6F1EF)
-val TealInkPrimary = Color(0xFF142927)
-val TealInkSecondary = Color(0xFF526A68)
-val TealOutline = Color(0xFFD0E3E0)
+val TealSurfaceMuted = Color(0xFFE2EFED)
+val TealInkPrimary = Color(0xFF0C1D1B)
+val TealInkSecondary = Color(0xFF2B4341)
+val TealOutline = Color(0xFFC0D8D4)
 
 // Semantic adherence status colors tuned per theme
 @Immutable
@@ -89,78 +89,78 @@ data class StatusPalette(
 )
 
 val LightStatusPalette = StatusPalette(
-    takenFg = Color(0xFF216446),
-    takenBg = Color(0xFFECF4EF),
-    takenBorder = Color(0xFFBDDBCA),
-    pendingFg = Color(0xFF7D581F),
-    pendingBg = Color(0xFFF5F1E9),
-    pendingBorder = Color(0xFFDFD2BC),
-    missedFg = Color(0xFF913241),
-    missedBg = Color(0xFFF6ECEE),
-    missedBorder = Color(0xFFE3C4C9),
-    hoverTint = Color(0x122E343B),
+    takenFg = Color(0xFF057A55),
+    takenBg = Color(0xFFCCF5E3),
+    takenBorder = Color(0xFF57C998),
+    pendingFg = Color(0xFF7A4B00),
+    pendingBg = Color(0xFFFDF0D5),
+    pendingBorder = Color(0xFFE8BE6D),
+    missedFg = Color(0xFF9B1C31),
+    missedBg = Color(0xFFFDE4E8),
+    missedBorder = Color(0xFFE99AA7),
+    hoverTint = Color(0x142E343B),
     heroTintStart = Color(0xFFFFFFFF),
-    heroTintEnd = Color(0xFFECEEF1)
+    heroTintEnd = Color(0xFFE8EBF0)
 )
 
 val DarkStatusPalette = StatusPalette(
-    takenFg = Color(0xFF91CFAF),
-    takenBg = Color(0xFF172D23),
-    takenBorder = Color(0xFF2A523F),
-    pendingFg = Color(0xFFE2C692),
-    pendingBg = Color(0xFF2E261A),
-    pendingBorder = Color(0xFF59482E),
-    missedFg = Color(0xFFE5A4AF),
-    missedBg = Color(0xFF321B20),
-    missedBorder = Color(0xFF5D2E37),
-    hoverTint = Color(0x1ED9DEE5),
+    takenFg = Color(0xFF5CE1A8),
+    takenBg = Color(0xFF0D3D2A),
+    takenBorder = Color(0xFF28A472),
+    pendingFg = Color(0xFFF6CF7B),
+    pendingBg = Color(0xFF332613),
+    pendingBorder = Color(0xFF7A5B21),
+    missedFg = Color(0xFFFF9AAD),
+    missedBg = Color(0xFF3B1A22),
+    missedBorder = Color(0xFF833446),
+    hoverTint = Color(0x22D9DEE5),
     heroTintStart = Color(0xFF1E2228),
     heroTintEnd = Color(0xFF16191D)
 )
 
 val OliveStatusPalette = StatusPalette(
-    takenFg = Color(0xFF2A6647),
-    takenBg = Color(0xFFE8F1EA),
-    takenBorder = Color(0xFFBDD4C3),
-    pendingFg = Color(0xFF8A5E1E),
-    pendingBg = Color(0xFFF7EFE1),
-    pendingBorder = Color(0xFFE2CFAF),
-    missedFg = Color(0xFF963B3B),
-    missedBg = Color(0xFFF7EAEA),
-    missedBorder = Color(0xFFE5C4C4),
+    takenFg = Color(0xFF067A50),
+    takenBg = Color(0xFFCAF4E1),
+    takenBorder = Color(0xFF53C894),
+    pendingFg = Color(0xFF7D4E00),
+    pendingBg = Color(0xFFFCF0D4),
+    pendingBorder = Color(0xFFE5BC6B),
+    missedFg = Color(0xFF9B2226),
+    missedBg = Color(0xFFFDE6E6),
+    missedBorder = Color(0xFFE89B9B),
     hoverTint = Color(0x14585D43),
     heroTintStart = Color(0xFFFFFFFF),
-    heroTintEnd = Color(0xFFEEECE3)
+    heroTintEnd = Color(0xFFEBE8DE)
 )
 
 val IndigoStatusPalette = StatusPalette(
-    takenFg = Color(0xFF1B6B51),
-    takenBg = Color(0xFFE8F4EF),
-    takenBorder = Color(0xFFB9DCCE),
-    pendingFg = Color(0xFF7B571A),
-    pendingBg = Color(0xFFF7F0E3),
-    pendingBorder = Color(0xFFE0CFAF),
-    missedFg = Color(0xFF9B2F4A),
-    missedBg = Color(0xFFF8EAEF),
-    missedBorder = Color(0xFFE6C2CE),
-    hoverTint = Color(0x143949AB),
+    takenFg = Color(0xFF047857),
+    takenBg = Color(0xFFC7F5E2),
+    takenBorder = Color(0xFF47C794),
+    pendingFg = Color(0xFF7A4B00),
+    pendingBg = Color(0xFFFDF0D5),
+    pendingBorder = Color(0xFFE8BE6D),
+    missedFg = Color(0xFF9F1239),
+    missedBg = Color(0xFFFDE4EC),
+    missedBorder = Color(0xFFEB98B2),
+    hoverTint = Color(0x14303F9F),
     heroTintStart = Color(0xFFFFFFFF),
-    heroTintEnd = Color(0xFFEAEEFA)
+    heroTintEnd = Color(0xFFE4E9FA)
 )
 
 val TealStatusPalette = StatusPalette(
-    takenFg = Color(0xFF0D7A72),
-    takenBg = Color(0xFFE1F3F1),
-    takenBorder = Color(0xFFB2DCD7),
-    pendingFg = Color(0xFF805B1D),
-    pendingBg = Color(0xFFF6F1E6),
-    pendingBorder = Color(0xFFDFD2B8),
-    missedFg = Color(0xFF963442),
-    missedBg = Color(0xFFF7ECEE),
-    missedBorder = Color(0xFFE4C4C9),
-    hoverTint = Color(0x140D7A72),
+    takenFg = Color(0xFF047857),
+    takenBg = Color(0xFFC5F4E2),
+    takenBorder = Color(0xFF44C595),
+    pendingFg = Color(0xFF7A4B00),
+    pendingBg = Color(0xFFFDF0D5),
+    pendingBorder = Color(0xFFE8BE6D),
+    missedFg = Color(0xFF9B1C31),
+    missedBg = Color(0xFFFDE4E8),
+    missedBorder = Color(0xFFE99AA7),
+    hoverTint = Color(0x140A6962),
     heroTintStart = Color(0xFFFFFFFF),
-    heroTintEnd = Color(0xFFE7F2F0)
+    heroTintEnd = Color(0xFFE1F0EE)
 )
 
 val LocalStatusPalette = staticCompositionLocalOf { LightStatusPalette }

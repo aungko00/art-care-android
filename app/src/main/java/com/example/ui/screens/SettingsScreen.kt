@@ -32,9 +32,9 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Vibration
@@ -76,14 +76,16 @@ import com.example.i18n.localizeDigits
 import com.example.i18n.upgradeStringsFor
 import com.example.ui.ArtCareUiState
 import com.example.ui.SettingsSubTab
+import com.example.ui.components.ArtPrimaryButton
+import com.example.ui.components.ArtSecondaryButton
 import com.example.ui.components.DoseTimePickerDialog
 import com.example.ui.components.LanguageDropdownButton
 import com.example.ui.components.SettingsThemeTabContent
+import com.example.ui.components.SettingsToneTabContent
 import com.example.ui.components.SettingsUpdatesTabContent
-import com.example.ui.components.SettingsVoiceTabContent
 import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.statusColors
-import com.example.voice.VoiceProfile
+import com.example.voice.ReminderTone
 
 @Composable
 fun SettingsScreen(
@@ -98,12 +100,9 @@ fun SettingsScreen(
     onSendTestNotification: () -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
     onSelectTheme: (AppThemeMode) -> Unit,
-    onToggleVoiceReminder: (Boolean) -> Unit,
-    onSelectVoiceLanguage: (AppLanguage) -> Unit,
-    onSelectVoice: (String) -> Unit,
-    onPreviewVoice: (VoiceProfile) -> Unit,
-    onTestSpokenReminder: () -> Unit,
-    onInstallVoiceData: () -> Unit,
+    onSelectTone: (ReminderTone) -> Unit,
+    onPreviewTone: (ReminderTone) -> Unit,
+    onPreviewSelectedTone: () -> Unit,
     onCheckUpdates: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
@@ -152,7 +151,7 @@ fun SettingsScreen(
                     )
                     SegmentedIconTab(
                         selected = state.selectedSettingsTab == SettingsSubTab.VOICE,
-                        icon = Icons.Rounded.RecordVoiceOver,
+                        icon = Icons.Rounded.MusicNote,
                         label = upStrings.tabVoice,
                         onClick = { onSelectSubTab(SettingsSubTab.VOICE) },
                         testTag = "settings_tab_voice",
@@ -275,27 +274,14 @@ fun SettingsScreen(
                                     }
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                     Box(modifier = Modifier.padding(12.dp)) {
-                                        OutlinedButton(
+                                        ArtSecondaryButton(
+                                            text = strings.settingsTestNotification,
+                                            icon = Icons.Rounded.NotificationsActive,
                                             onClick = onSendTestNotification,
-                                            shape = RoundedCornerShape(14.dp),
-                                            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .heightIn(min = 48.dp)
-                                                .testTag("send_test_notification_button")
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.NotificationsActive,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(
-                                                text = strings.settingsTestNotification,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
+                                            contentColor = MaterialTheme.colorScheme.primary,
+                                            borderColor = MaterialTheme.colorScheme.primary,
+                                            testTag = "send_test_notification_button"
+                                        )
                                     }
                                 }
 
@@ -326,19 +312,17 @@ fun SettingsScreen(
                                 }
                             }
 
-                            SettingsSubTab.VOICE -> SettingsVoiceTabContent(
-                                voiceReminderEnabled = state.settings.voiceReminderEnabled,
-                                voiceLanguage = state.settings.voiceLanguage,
-                                selectedVoiceId = state.settings.selectedVoiceId,
-                                playingVoiceId = state.playingVoiceId,
-                                languageStatus = state.voiceLanguageStatus,
+                            SettingsSubTab.VOICE -> SettingsToneTabContent(
+                                soundEnabled = state.settings.soundEnabled,
+                                selectedToneUri = state.settings.selectedToneUri,
+                                selectedToneTitle = state.settings.selectedToneTitle,
+                                playingToneUri = state.playingToneUri,
+                                availableTones = state.availableTones,
                                 upgradeStrings = upStrings,
-                                onToggleVoiceReminder = onToggleVoiceReminder,
-                                onSelectVoiceLanguage = onSelectVoiceLanguage,
-                                onSelectVoice = onSelectVoice,
-                                onPreviewVoice = onPreviewVoice,
-                                onInstallVoiceData = onInstallVoiceData,
-                                onTestSpokenReminder = onTestSpokenReminder
+                                onToggleSound = onToggleSound,
+                                onSelectTone = onSelectTone,
+                                onPreviewTone = onPreviewTone,
+                                onPreviewSelectedTone = onPreviewSelectedTone
                             )
 
                             SettingsSubTab.THEME -> SettingsThemeTabContent(
@@ -498,10 +482,14 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                Button(onClick = {
-                    onUpdateMedicationLabel(labelInput)
-                    showLabelDialog = false
-                }) { Text(strings.settingsSave) }
+                ArtPrimaryButton(
+                    text = strings.settingsSave,
+                    fullWidth = false,
+                    onClick = {
+                        onUpdateMedicationLabel(labelInput)
+                        showLabelDialog = false
+                    }
+                )
             },
             dismissButton = {
                 TextButton(onClick = { showLabelDialog = false }) { Text(strings.settingsCancel) }
@@ -515,16 +503,16 @@ fun SettingsScreen(
             title = { Text(strings.settingsResetTitle) },
             text = { Text(strings.settingsResetMessage) },
             confirmButton = {
-                Button(
+                ArtPrimaryButton(
+                    text = strings.settingsResetConfirm,
+                    fullWidth = false,
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
                     onClick = {
                         onClearAllRecords()
                         showResetDialog = false
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                ) { Text(strings.settingsResetConfirm) }
+                    }
+                )
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) { Text(strings.settingsCancel) }

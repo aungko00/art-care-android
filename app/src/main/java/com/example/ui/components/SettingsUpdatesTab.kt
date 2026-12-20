@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -113,39 +114,16 @@ fun SettingsUpdatesTabContent(
                     )
                 }
 
-                Button(
-                    onClick = onCheckUpdates,
+                ArtPrimaryButton(
+                    text = if (isChecking) upgradeStrings.updateChecking else upgradeStrings.updateCheckButton,
+                    icon = Icons.Rounded.Refresh,
+                    isLoading = isChecking,
                     enabled = !isChecking,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = status.takenFg,
-                        contentColor = MaterialTheme.colorScheme.surface
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 50.dp)
-                        .testTag("check_updates_button")
-                ) {
-                    if (isChecking) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.surface
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (isChecking) upgradeStrings.updateChecking else upgradeStrings.updateCheckButton,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    onClick = onCheckUpdates,
+                    containerColor = status.takenFg,
+                    contentColor = if (status.takenFg.luminance() > 0.45f) androidx.compose.ui.graphics.Color(0xFF062619) else androidx.compose.ui.graphics.Color.White,
+                    testTag = "check_updates_button"
+                )
             }
         }
 
