@@ -1,0 +1,476 @@
+package com.example.ui.screens
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.data.DateKey
+import com.example.data.DoseRecord
+import com.example.data.DoseStatus
+import com.example.i18n.LocalAppStrings
+import com.example.ui.ArtCareUiState
+import com.example.ui.components.hoverScaleAndCursor
+import com.example.ui.components.rememberHoverPressState
+import com.example.ui.theme.statusColors
+
+@Composable
+fun CalendarScreen(
+    state: ArtCareUiState,
+    onPrevMonth: () -> Unit,
+    onNextMonth: () -> Unit,
+    onJumpToToday: () -> Unit,
+    onDayTap: (DateKey) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalAppStrings.current
+    val status = MaterialTheme.statusColors
+    val monthName = strings.monthNames.getOrElse(state.visibleMonth - 1) { state.visibleMonth.toString() }
+    val isCurrentMonth = state.visibleYear == state.today.year && state.visibleMonth == state.today.month
+
+    val progressValue by animateFloatAsState(
+        targetValue = (state.monthStats.adherencePercent ?: 0) / 100f,
+        animationSpec = spring(stiffness = 180f),
+        label = "month_progress"
+    )
+
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 640.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Monthly adherence summary card
+            item {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shadowElevation = 1.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = strings.statMonthlyRate,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = state.monthStats.adherencePercent?.let { "$it%" } ?: "—",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                MiniCountChip(
+                                    label = strings.statTakenCount,
+                                    count = state.monthStats.takenCount,
+                                    fg = status.takenFg,
+                                    bg = status.takenBg
+                                )
+                                MiniCountChip(
+                                    label = strings.statMissedCount,
+                                    count = state.monthStats.missedCount,
+                                    fg = status.missedFg,
+                                    bg = status.missedBg
+                                )
+                            }
+                        }
+
+                        LinearProgressIndicator(
+                            progress = { progressValue },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(50)),
+                            color = status.takenFg,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            strokeCap = StrokeCap.Round
+                        )
+                    }
+                }
+            }
+
+            // Interactive Monthly Calendar Card
+            item {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shadowElevation = 1.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Month Header
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val prevHover = rememberHoverPressState(hoverScale = 1.08f)
+                            IconButton(
+                                onClick = onPrevMonth,
+                                interactionSource = prevHover.interactionSource,
+                                modifier = Modifier
+                                    .hoverScaleAndCursor(prevHover)
+                                    .testTag("calendar_prev_month")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                                    contentDescription = "Previous month",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                AnimatedContent(
+                                    targetState = "$monthName ${state.visibleYear}",
+                                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                                    label = "month_title"
+                                ) { label ->
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                if (!isCurrentMonth) {
+                                    TextButton(
+                                        onClick = onJumpToToday,
+                                        modifier = Modifier
+                                            .heightIn(min = 48.dp)
+                                            .testTag("calendar_jump_today")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CalendarToday,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Text(
+                                            text = " ${strings.jumpToToday}",
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
+                            }
+
+                            val nextHover = rememberHoverPressState(hoverScale = 1.08f)
+                            IconButton(
+                                onClick = onNextMonth,
+                                interactionSource = nextHover.interactionSource,
+                                modifier = Modifier
+                                    .hoverScaleAndCursor(nextHover)
+                                    .testTag("calendar_next_month")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = "Next month",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        // Weekday Row
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            strings.weekdayShort.forEach { dayLabel ->
+                                Text(
+                                    text = dayLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Clip,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        // Days Grid
+                        val firstDayOffset = DateKey.firstDayOfWeekIndex(state.visibleYear, state.visibleMonth)
+                        val totalDays = DateKey.daysInMonth(state.visibleYear, state.visibleMonth)
+                        val totalCells = firstDayOffset + totalDays
+                        val rows = (totalCells + 6) / 7
+
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            for (row in 0 until rows) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    for (col in 0 until 7) {
+                                        val cellIndex = row * 7 + col
+                                        val dayNumber = cellIndex - firstDayOffset + 1
+                                        if (dayNumber in 1..totalDays) {
+                                            val dateKey = DateKey(state.visibleYear, state.visibleMonth, dayNumber)
+                                            val record = state.recordsByDate[dateKey.key]
+                                            val isToday = dateKey == state.today
+                                            val isFuture = dateKey > state.today
+                                            CalendarDayCell(
+                                                dateKey = dateKey,
+                                                record = record,
+                                                isToday = isToday,
+                                                isFuture = isFuture,
+                                                onClick = { onDayTap(dateKey) },
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        } else {
+                                            Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Legend Row
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            LegendItem(color = status.takenFg, bg = status.takenBg, label = strings.legendTaken)
+                            LegendItem(color = status.missedFg, bg = status.missedBg, label = strings.legendMissed)
+                            LegendItem(color = status.pendingFg, bg = status.pendingBg, label = strings.legendPending)
+                        }
+                    }
+                }
+            }
+
+            // Helpful tip card
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Lightbulb,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = strings.emptyHistoryTip,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(12.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun CalendarDayCell(
+    dateKey: DateKey,
+    record: DoseRecord?,
+    isToday: Boolean,
+    isFuture: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val status = MaterialTheme.statusColors
+    val hover = rememberHoverPressState(
+        hoverScale = 1.08f,
+        pressScale = 0.92f
+    )
+    val bgColor = when {
+        record?.parsedStatus == DoseStatus.TAKEN -> status.takenBg
+        record?.parsedStatus == DoseStatus.MISSED -> status.missedBg
+        isToday -> status.pendingBg
+        hover.isHovered && !isFuture -> MaterialTheme.colorScheme.primaryContainer
+        else -> Color.Transparent
+    }
+    val borderStroke = when {
+        isToday -> BorderStroke(2.dp, if (record?.parsedStatus == DoseStatus.TAKEN) status.takenFg else MaterialTheme.colorScheme.primary)
+        hover.isHovered && !isFuture -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        record?.parsedStatus == DoseStatus.TAKEN -> BorderStroke(1.dp, status.takenBorder)
+        record?.parsedStatus == DoseStatus.MISSED -> BorderStroke(1.dp, status.missedBorder)
+        else -> null
+    }
+    val textColor = when {
+        record?.parsedStatus == DoseStatus.TAKEN -> status.takenFg
+        record?.parsedStatus == DoseStatus.MISSED -> status.missedFg
+        isToday -> status.pendingFg
+        isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+
+    Surface(
+        modifier = modifier
+            .aspectRatio(1f)
+            .hoverScaleAndCursor(hover)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(
+                interactionSource = hover.interactionSource,
+                indication = androidx.compose.material3.ripple(),
+                onClick = onClick
+            )
+            .testTag("calendar_day_${dateKey.key}"),
+        shape = RoundedCornerShape(14.dp),
+        color = bgColor,
+        border = borderStroke
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = dateKey.day.toString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (isToday || record != null) FontWeight.Bold else FontWeight.Medium,
+                    color = textColor
+                )
+                if (record != null) {
+                    Icon(
+                        imageVector = if (record.parsedStatus == DoseStatus.TAKEN) {
+                            Icons.Rounded.Check
+                        } else {
+                            Icons.Rounded.Close
+                        },
+                        contentDescription = null,
+                        tint = textColor,
+                        modifier = Modifier.size(12.dp)
+                    )
+                }
+            }
+            if (!record?.note.isNullOrBlank()) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(5.dp)
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniCountChip(
+    label: String,
+    count: Int,
+    fg: Color,
+    bg: Color
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = bg
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                color = fg,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = fg.copy(alpha = 0.85f),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun LegendItem(color: Color, bg: Color, label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(12.dp)
+                .clip(CircleShape)
+                .background(bg)
+                .padding(3.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}

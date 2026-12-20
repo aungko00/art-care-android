@@ -1,0 +1,6 @@
+{
+  "name": "ART Care",
+  "description": "Private daily ART medication reminder with persistent unconfirmed notifications, interactive adherence calendar, and 10-language switcher.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

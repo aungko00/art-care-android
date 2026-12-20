@@ -1,0 +1,205 @@
+package com.example.reminder
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.example.MainActivity
+import com.example.R
+import com.example.data.UserSettings
+import com.example.i18n.stringsFor
+
+object NotificationHelper {
+
+    const val NOTIFICATION_ID = 4102
+    const val CHANNEL_SOUND_VIB = "art_care_reminder_sv_v1"
+    const val CHANNEL_VIB_ONLY = "art_care_reminder_v_v1"
+    const val CHANNEL_SOUND_ONLY = "art_care_reminder_s_v1"
+    const val CHANNEL_QUIET = "art_care_reminder_q_v1"
+
+    const val ACTION_CONFIRM_TAKEN = "com.example.action.CONFIRM_TAKEN"
+    const val ACTION_SNOOZE = "com.example.action.SNOOZE"
+    const val ACTION_REPOST = "com.example.action.REPOST_IF_UNCONFIRMED"
+    const val EXTRA_IS_TEST = "extra_is_test"
+    const val EXTRA_SNOOZED = "extra_snoozed"
+
+    fun hasNotificationPermission(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    fun channelIdFor(soundEnabled: Boolean, vibrationEnabled: Boolean): String = when {
+        soundEnabled && vibrationEnabled -> CHANNEL_SOUND_VIB
+        !soundEnabled && vibrationEnabled -> CHANNEL_VIB_ONLY
+        soundEnabled && !vibrationEnabled -> CHANNEL_SOUND_ONLY
+        else -> CHANNEL_QUIET
+    }
+
+    fun ensureChannels(context: Context, settings: UserSettings) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val strings = stringsFor(settings.language)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+
+        val configs = listOf(
+            Triple(CHANNEL_SOUND_VIB, true, true),
+            Triple(CHANNEL_VIB_ONLY, false, true),
+            Triple(CHANNEL_SOUND_ONLY, true, false),
+            Triple(CHANNEL_QUIET, false, false)
+        )
+
+        configs.forEach { (id, sound, vib) ->
+            val channel = NotificationChannel(
+                id,
+                strings.notifChannelName,
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = strings.notifChannelDesc
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
+                enableVibration(vib)
+                if (vib) {
+                    vibrationPattern = longArrayOf(0, 350, 200, 350)
+                }
+                if (sound) {
+                    setSound(alarmUri, audioAttributes)
+                } else {
+                    setSound(null, null)
+                }
+                setBypassDnd(false)
+                setShowBadge(true)
+            }
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    fun showPersistentReminder(
+        context: Context,
+        settings: UserSettings,
+        isTest: Boolean = false,
+        isRepost: Boolean = false,
+        isSnoozedBanner: Boolean = false
+    ) {
+        if (!hasNotificationPermission(context)) return
+        ensureChannels(context, settings)
+
+        val strings = stringsFor(settings.language)
+        val channelId = channelIdFor(settings.soundEnabled, settings.vibrationEnabled)
+
+        val openAppIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val contentPendingIntent = PendingIntent.getActivity(
+            context,
+            100,
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val confirmIntent = Intent(context, DoseActionReceiver::class.java).apply {
+            action = ACTION_CONFIRM_TAKEN
+            putExtra(EXTRA_IS_TEST, isTest)
+        }
+        val confirmPendingIntent = PendingIntent.getBroadcast(
+            context,
+            101,
+            confirmIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val snoozeIntent = Intent(context, DoseActionReceiver::class.java).apply {
+            action = ACTION_SNOOZE
+            putExtra(EXTRA_IS_TEST, isTest)
+        }
+        val snoozePendingIntent = PendingIntent.getBroadcast(
+            context,
+            102,
+            snoozeIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val deleteIntent = Intent(context, DoseActionReceiver::class.java).apply {
+            action = ACTION_REPOST
+            putExtra(EXTRA_IS_TEST, isTest)
+        }
+        val deletePendingIntent = PendingIntent.getBroadcast(
+            context,
+            103,
+            deleteIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val medPrefix = settings.medicationLabel.trim().ifEmpty { "ART" }
+        val bodyText = if (isSnoozedBanner) {
+            "$medPrefix · ${strings.toastSnoozed}"
+        } else {
+            "$medPrefix · ${strings.notifBody}"
+        }
+
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_stat_medication)
+            .setColor(0xFF2E343B.toInt())
+            .setContentTitle(strings.notifTitle)
+            .setContentText(bodyText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
+            .setSubText(strings.notifPersistentTag)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(isRepost || isSnoozedBanner)
+            .setSilent(isRepost || isSnoozedBanner)
+            .setContentIntent(contentPendingIntent)
+            .setDeleteIntent(deletePendingIntent)
+            .addAction(
+                R.drawable.ic_stat_medication,
+                strings.notifActionTaken,
+                confirmPendingIntent
+            )
+            .addAction(
+                android.R.drawable.ic_menu_recent_history,
+                "${strings.notifActionSnooze} (${settings.snoozeMinutes}m)",
+                snoozePendingIntent
+            )
+            .build()
+
+        // Ensure ongoing / no-clear flag is set at the OS level
+        notification.flags = notification.flags or
+            NotificationCompat.FLAG_ONGOING_EVENT or
+            NotificationCompat.FLAG_NO_CLEAR
+
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Permission revoked concurrently; gracefully ignore.
+        }
+    }
+
+    fun cancelReminder(context: Context) {
+        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+    }
+
+    fun isReminderCurrentlyActive(context: Context): Boolean {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return manager.activeNotifications.any { it.id == NOTIFICATION_ID }
+    }
+}

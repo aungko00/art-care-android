@@ -1,0 +1,99 @@
+package com.example.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.example.i18n.AppLanguage
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.artCareDataStore: DataStore<Preferences> by preferencesDataStore(name = "art_care_prefs")
+
+data class UserSettings(
+    val reminderHour: Int = 20,
+    val reminderMinute: Int = 0,
+    val isReminderEnabled: Boolean = true,
+    val language: AppLanguage = AppLanguage.MYANMAR,
+    val medicationLabel: String = "ART",
+    val snoozeMinutes: Int = 15,
+    val soundEnabled: Boolean = true,
+    val vibrationEnabled: Boolean = true
+)
+
+class SettingsRepository(private val context: Context) {
+
+    private object Keys {
+        val REMINDER_HOUR = intPreferencesKey("reminder_hour")
+        val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
+        val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
+        val LANGUAGE_CODE = stringPreferencesKey("language_code")
+        val MEDICATION_LABEL = stringPreferencesKey("medication_label")
+        val SNOOZE_MINUTES = intPreferencesKey("snooze_minutes")
+        val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
+        val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
+    }
+
+    val settingsFlow: Flow<UserSettings> = context.artCareDataStore.data.map { prefs ->
+        UserSettings(
+            reminderHour = prefs[Keys.REMINDER_HOUR] ?: 20,
+            reminderMinute = prefs[Keys.REMINDER_MINUTE] ?: 0,
+            isReminderEnabled = prefs[Keys.REMINDER_ENABLED] ?: true,
+            language = AppLanguage.fromCode(prefs[Keys.LANGUAGE_CODE]),
+            medicationLabel = prefs[Keys.MEDICATION_LABEL] ?: "ART",
+            snoozeMinutes = prefs[Keys.SNOOZE_MINUTES] ?: 15,
+            soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
+            vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true
+        )
+    }
+
+    suspend fun getCurrentSettings(): UserSettings = settingsFlow.first()
+
+    suspend fun setReminderTime(hour: Int, minute: Int) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.REMINDER_HOUR] = hour.coerceIn(0, 23)
+            prefs[Keys.REMINDER_MINUTE] = minute.coerceIn(0, 59)
+        }
+    }
+
+    suspend fun setReminderEnabled(enabled: Boolean) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.REMINDER_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setLanguage(language: AppLanguage) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.LANGUAGE_CODE] = language.code
+        }
+    }
+
+    suspend fun setMedicationLabel(label: String) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.MEDICATION_LABEL] = label.trim().ifEmpty { "ART" }
+        }
+    }
+
+    suspend fun setSnoozeMinutes(minutes: Int) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.SNOOZE_MINUTES] = minutes.coerceIn(5, 60)
+        }
+    }
+
+    suspend fun setSoundEnabled(enabled: Boolean) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.SOUND_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setVibrationEnabled(enabled: Boolean) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.VIBRATION_ENABLED] = enabled
+        }
+    }
+}

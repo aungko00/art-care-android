@@ -1,0 +1,78 @@
+package com.example.reminder
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.example.ArtCareApplication
+import com.example.data.DateKey
+import com.example.data.DoseStatus
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+class DoseActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val pendingResult = goAsync()
+        val app = context.applicationContext as ArtCareApplication
+        val action = intent.action
+        val isTest = intent.getBooleanExtra(NotificationHelper.EXTRA_IS_TEST, false)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val settings = app.settingsRepository.getCurrentSettings()
+                val todayKey = DateKey.today().key
+
+                when (action) {
+                    NotificationHelper.ACTION_CONFIRM_TAKEN -> {
+                        app.doseRepository.markTaken(
+                            dateKey = todayKey,
+                            scheduledHour = settings.reminderHour,
+                            scheduledMinute = settings.reminderMinute,
+                            confirmedAtMillis = System.currentTimeMillis()
+                        )
+                        AlarmScheduler.cancelSnooze(context)
+                        NotificationHelper.cancelReminder(context)
+                        if (settings.isReminderEnabled) {
+                            AlarmScheduler.scheduleDailyReminder(
+                                context,
+                                settings.reminderHour,
+                                settings.reminderMinute,
+                                forceTomorrow = true
+                            )
+                        }
+                    }
+
+                    NotificationHelper.ACTION_SNOOZE -> {
+                        AlarmScheduler.scheduleSnooze(context, settings.snoozeMinutes)
+                        // Keep the notification visible in a calm snoozed state until confirmed
+                        NotificationHelper.showPersistentReminder(
+                            context = context,
+                            settings = settings,
+                            isTest = isTest,
+                            isRepost = true,
+                            isSnoozedBanner = true
+                        )
+                    }
+
+                    NotificationHelper.ACTION_REPOST -> {
+                        // On Android 14+, users can manually swipe away ongoing notifications.
+                        // Re-post silently if today's dose is still unconfirmed (or an unconfirmed test).
+                        val todayRecord = app.doseRepository.getRecord(todayKey)
+                        if (todayRecord?.parsedStatus != DoseStatus.TAKEN || isTest) {
+                            if (settings.isReminderEnabled || isTest) {
+                                NotificationHelper.showPersistentReminder(
+                                    context = context,
+                                    settings = settings,
+                                    isTest = isTest,
+                                    isRepost = true
+                                )
+                            }
+                        }
+                    }
+                }
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+}
