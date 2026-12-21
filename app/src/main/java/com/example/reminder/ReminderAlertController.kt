@@ -32,11 +32,8 @@ object ReminderAlertController {
         val appContext = context.applicationContext
         _isAlertActive.value = true
 
-        if (settings.vibrationEnabled) {
-            startContinuousVibration(appContext)
-        } else {
-            stopVibration(appContext)
-        }
+        // Vibration is always locked ON until the user responds
+        startContinuousVibration(appContext)
 
         if (settings.soundEnabled) {
             ReminderToneManager.getInstance(appContext).playReminderTone(

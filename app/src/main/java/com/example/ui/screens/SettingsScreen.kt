@@ -242,9 +242,10 @@ fun SettingsScreen(
                                     SettingsToggleRow(
                                         icon = Icons.Rounded.Vibration,
                                         title = strings.settingsVibration,
-                                        subtitle = null,
-                                        checked = state.settings.vibrationEnabled,
-                                        onCheckedChange = onToggleVibration,
+                                        subtitle = upStrings.vibrationLockedDesc,
+                                        checked = true,
+                                        onCheckedChange = {},
+                                        locked = true,
                                         testTag = "settings_vibration_switch"
                                     )
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -590,13 +591,14 @@ private fun SettingsToggleRow(
     subtitle: String?,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    testTag: String
+    testTag: String,
+    locked: Boolean = false
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .clickable { onCheckedChange(!checked) }
+            .then(if (locked) Modifier else Modifier.clickable { onCheckedChange(!checked) })
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -616,11 +618,24 @@ private fun SettingsToggleRow(
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (locked) {
+                    Icon(
+                        imageVector = Icons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+            }
             if (subtitle != null) {
                 Text(
                     text = subtitle,
@@ -631,7 +646,8 @@ private fun SettingsToggleRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = if (locked) null else onCheckedChange,
+            enabled = !locked,
             modifier = Modifier.testTag(testTag)
         )
     }

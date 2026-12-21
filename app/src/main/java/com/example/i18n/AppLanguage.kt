@@ -19,6 +19,6 @@ enum class AppLanguage(
 
     companion object {
         fun fromCode(code: String?): AppLanguage =
-            entries.firstOrNull { it.code == code } ?: MYANMAR
+            entries.firstOrNull { it.code == code } ?: ENGLISH
     }
 }

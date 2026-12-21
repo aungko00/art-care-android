@@ -46,6 +46,15 @@ object NotificationHelper {
         }
     }
 
+    fun canUseFullScreenIntent(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.canUseFullScreenIntent()
+        } else {
+            true
+        }
+    }
+
     fun channelIdFor(soundEnabled: Boolean, vibrationEnabled: Boolean): String = when {
         soundEnabled && vibrationEnabled -> CHANNEL_SOUND_VIB
         !soundEnabled && vibrationEnabled -> CHANNEL_VIB_ONLY
@@ -114,7 +123,7 @@ object NotificationHelper {
         ensureChannels(context, settings)
 
         val strings = stringsFor(settings.language)
-        val channelId = channelIdFor(settings.soundEnabled, settings.vibrationEnabled)
+        val channelId = channelIdFor(settings.soundEnabled, vibrationEnabled = true)
         val formattedTime = DateKey.formatTime12(
             settings.reminderHour,
             settings.reminderMinute,

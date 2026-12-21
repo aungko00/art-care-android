@@ -81,6 +81,7 @@ data class ArtCareUiState(
     val selectedSheetDate: DateKey? = null,
     val hasNotificationPermission: Boolean = true,
     val canScheduleExactAlarms: Boolean = true,
+    val canUseFullScreenIntent: Boolean = true,
     val isActiveNotificationShowing: Boolean = false,
     val currentStreak: Int = 0,
     val adherence30Days: Int? = null,
@@ -107,6 +108,7 @@ private data class LocalNavState(
     val selectedSheetDate: DateKey? = null,
     val hasNotificationPermission: Boolean = true,
     val canScheduleExactAlarms: Boolean = true,
+    val canUseFullScreenIntent: Boolean = true,
     val isActiveNotificationShowing: Boolean = false,
     val currentHour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
     val todaySnapshot: DateKey = DateKey.today()
@@ -124,6 +126,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         LocalNavState(
             hasNotificationPermission = NotificationHelper.hasNotificationPermission(application),
             canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(application),
+            canUseFullScreenIntent = NotificationHelper.canUseFullScreenIntent(application),
             isActiveNotificationShowing = safeIsNotificationActive(application),
             currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
             todaySnapshot = DateKey.today()
@@ -177,6 +180,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
             selectedSheetDate = nav.selectedSheetDate,
             hasNotificationPermission = nav.hasNotificationPermission,
             canScheduleExactAlarms = nav.canScheduleExactAlarms,
+            canUseFullScreenIntent = nav.canUseFullScreenIntent,
             isActiveNotificationShowing = nav.isActiveNotificationShowing,
             currentStreak = streak,
             adherence30Days = adherence30,
@@ -192,6 +196,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         initialValue = ArtCareUiState(
             hasNotificationPermission = NotificationHelper.hasNotificationPermission(application),
             canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(application),
+            canUseFullScreenIntent = NotificationHelper.canUseFullScreenIntent(application),
             isActiveNotificationShowing = safeIsNotificationActive(application),
             last7Days = (-6..0).map { DateKey.today().plusDays(it) }
         )
@@ -222,6 +227,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         navState.value = navState.value.copy(
             hasNotificationPermission = NotificationHelper.hasNotificationPermission(app),
             canScheduleExactAlarms = AlarmScheduler.canScheduleExactAlarms(app),
+            canUseFullScreenIntent = NotificationHelper.canUseFullScreenIntent(app),
             isActiveNotificationShowing = safeIsNotificationActive(app),
             currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
             todaySnapshot = DateKey.today()

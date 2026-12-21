@@ -230,7 +230,7 @@ fun resolveIsDark(themeMode: AppThemeMode): Boolean =
 @Composable
 fun ArtCareTheme(
     themeMode: AppThemeMode = AppThemeMode.SOFT_INDIGO,
-    isMyanmar: Boolean = true,
+    isMyanmar: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme: ColorScheme

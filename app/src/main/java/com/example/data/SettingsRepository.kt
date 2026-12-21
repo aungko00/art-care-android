@@ -20,14 +20,14 @@ data class UserSettings(
     val reminderHour: Int = 20,
     val reminderMinute: Int = 0,
     val isReminderEnabled: Boolean = true,
-    val language: AppLanguage = AppLanguage.MYANMAR,
+    val language: AppLanguage = AppLanguage.ENGLISH,
     val medicationLabel: String = "ART",
     val snoozeMinutes: Int = 5,
     val soundEnabled: Boolean = true,
     val vibrationEnabled: Boolean = true,
     val themeMode: AppThemeMode = AppThemeMode.SOFT_INDIGO,
     val voiceReminderEnabled: Boolean = true,
-    val voiceLanguageCode: String = AppLanguage.MYANMAR.code,
+    val voiceLanguageCode: String = AppLanguage.ENGLISH.code,
     val selectedVoiceId: String = "female_warm",
     val selectedToneUri: String = "",
     val selectedToneTitle: String = "",
@@ -69,10 +69,10 @@ class SettingsRepository(private val context: Context) {
             medicationLabel = prefs[Keys.MEDICATION_LABEL] ?: "ART",
             snoozeMinutes = if (prefs[Keys.SNOOZE_MINUTES] == 10) 10 else 5,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
-            vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true,
+            vibrationEnabled = true,
             themeMode = AppThemeMode.fromId(prefs[Keys.THEME_MODE]),
             voiceReminderEnabled = prefs[Keys.VOICE_REMINDER_ENABLED] ?: true,
-            voiceLanguageCode = prefs[Keys.VOICE_LANGUAGE_CODE] ?: AppLanguage.MYANMAR.code,
+            voiceLanguageCode = prefs[Keys.VOICE_LANGUAGE_CODE] ?: AppLanguage.ENGLISH.code,
             selectedVoiceId = prefs[Keys.SELECTED_VOICE_ID] ?: "female_warm",
             selectedToneUri = prefs[Keys.SELECTED_TONE_URI] ?: "",
             selectedToneTitle = prefs[Keys.SELECTED_TONE_TITLE] ?: "",
@@ -121,8 +121,9 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setVibrationEnabled(enabled: Boolean) {
+        // Vibration is permanently locked ON for safety
         context.artCareDataStore.edit { prefs ->
-            prefs[Keys.VIBRATION_ENABLED] = enabled
+            prefs[Keys.VIBRATION_ENABLED] = true
         }
     }
 

@@ -59,7 +59,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,6 +85,7 @@ import com.example.ui.MedicationViewModel
 import com.example.ui.components.LanguageDropdownButton
 import com.example.ui.screens.CalendarScreen
 import com.example.ui.screens.DayDetailSheet
+import com.example.ui.screens.RequiredPermissionsGate
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TodayScreen
 import com.example.ui.theme.ArtCareTheme
@@ -176,10 +180,78 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
         }
     }
 
+    val openAppNotificationSettings: () -> Unit = {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.parse("package:${context.packageName}")
+                    }
+                )
+            } catch (_: Exception) {
+                // Gracefully ignore if OEM blocks settings navigation
+            }
+        }
+    }
+
+    val openFullScreenIntentSettings: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                data = Uri.parse("package:${context.packageName}")
+            }
+            try {
+                context.startActivity(intent)
+            } catch (_: Exception) {
+                openAppNotificationSettings()
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collect { message ->
             snackbarHostState.showSnackbar(message)
         }
+    }
+
+    var notifPromptAttempted by rememberSaveable { mutableStateOf(false) }
+
+    val allRequiredPermissionsGranted =
+        state.hasNotificationPermission &&
+            state.canScheduleExactAlarms &&
+            state.canUseFullScreenIntent
+
+    if (!allRequiredPermissionsGranted) {
+        RequiredPermissionsGate(
+            language = state.settings.language,
+            hasNotificationPermission = state.hasNotificationPermission,
+            canScheduleExactAlarms = state.canScheduleExactAlarms,
+            canUseFullScreenIntent = state.canUseFullScreenIntent,
+            onLanguageSelected = viewModel::setLanguage,
+            onAllowNotifications = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val activity = context as? ComponentActivity
+                    val shouldShowRationale = activity?.shouldShowRequestPermissionRationale(
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) ?: false
+                    if (!notifPromptAttempted || shouldShowRationale) {
+                        notifPromptAttempted = true
+                        requestNotificationPermission()
+                    } else {
+                        openAppNotificationSettings()
+                    }
+                } else {
+                    openAppNotificationSettings()
+                }
+            },
+            onAllowExactAlarms = openExactAlarmSettings,
+            onAllowFullScreenAlerts = openFullScreenIntentSettings
+        )
+        return
     }
 
     // Back press on secondary tabs returns cleanly to Today

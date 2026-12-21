@@ -95,7 +95,7 @@ data class AppStrings(
     val emptyHistoryTip: String
 )
 
-val LocalAppStrings = staticCompositionLocalOf { stringsFor(AppLanguage.MYANMAR) }
+val LocalAppStrings = staticCompositionLocalOf { stringsFor(AppLanguage.ENGLISH) }
 
 fun stringsFor(language: AppLanguage): AppStrings = when (language) {
     AppLanguage.MYANMAR -> myanmarStrings()

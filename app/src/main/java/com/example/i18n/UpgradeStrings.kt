@@ -95,7 +95,8 @@ data class UpgradeStrings(
     val aboutFeatureCalendar: String,
     val aboutFeatureTones: String,
     val aboutDisclaimerTitle: String,
-    val aboutDisclaimerBody: String
+    val aboutDisclaimerBody: String,
+    val vibrationLockedDesc: String = "Always on (locked)"
 )
 
 fun UpgradeStrings.themeLabel(mode: AppThemeMode): String = when (mode) {
@@ -210,7 +211,8 @@ fun upgradeStringsFor(language: AppLanguage): UpgradeStrings = when (language) {
         aboutFeatureCalendar = "နေ့စဉ် ဆေးသောက်မှတ်တမ်းနှင့် လစဉ် ပြက္ခဒိန်ကြည့်ရှုနိုင်ခြင်း",
         aboutFeatureTones = "စိတ်ကြိုက် Notification နှင့် Alarm သံစဉ်များ ရွေးချယ်အသုံးပြုနိုင်ခြင်း",
         aboutDisclaimerTitle = "ဆေးပညာဆိုင်ရာ သတိပေးချက်",
-        aboutDisclaimerBody = "ဤအက်ပ်သည် ဆေးသောက်ချိန် သတိပေးရန်အတွက်သာ ဖြစ်ပြီး ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်း၏ ညွှန်ကြားချက်နှင့် ကုသမှုကို အစားမထိုးနိုင်ပါ။ ဆေးနှင့်ပတ်သက်သော အကြံဉာဏ်အတွက် သက်ဆိုင်ရာ ဆရာဝန်နှင့်သာ တိုင်ပင်ပါ။"
+        aboutDisclaimerBody = "ဤအက်ပ်သည် ဆေးသောက်ချိန် သတိပေးရန်အတွက်သာ ဖြစ်ပြီး ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်း၏ ညွှန်ကြားချက်နှင့် ကုသမှုကို အစားမထိုးနိုင်ပါ။ ဆေးနှင့်ပတ်သက်သော အကြံဉာဏ်အတွက် သက်ဆိုင်ရာ ဆရာဝန်နှင့်သာ တိုင်ပင်ပါ။",
+        vibrationLockedDesc = "အမြဲဖွင့်ထားသည် (ပိတ်၍မရပါ)"
     )
     AppLanguage.ENGLISH -> UpgradeStrings(
         tabSchedule = "Schedule",
