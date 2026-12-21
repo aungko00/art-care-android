@@ -22,7 +22,7 @@ data class UserSettings(
     val isReminderEnabled: Boolean = true,
     val language: AppLanguage = AppLanguage.MYANMAR,
     val medicationLabel: String = "ART",
-    val snoozeMinutes: Int = 15,
+    val snoozeMinutes: Int = 5,
     val soundEnabled: Boolean = true,
     val vibrationEnabled: Boolean = true,
     val themeMode: AppThemeMode = AppThemeMode.SOFT_INDIGO,
@@ -67,7 +67,7 @@ class SettingsRepository(private val context: Context) {
             isReminderEnabled = prefs[Keys.REMINDER_ENABLED] ?: true,
             language = uiLang,
             medicationLabel = prefs[Keys.MEDICATION_LABEL] ?: "ART",
-            snoozeMinutes = prefs[Keys.SNOOZE_MINUTES] ?: 15,
+            snoozeMinutes = if (prefs[Keys.SNOOZE_MINUTES] == 10) 10 else 5,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
             vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true,
             themeMode = AppThemeMode.fromId(prefs[Keys.THEME_MODE]),
@@ -110,7 +110,7 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSnoozeMinutes(minutes: Int) {
         context.artCareDataStore.edit { prefs ->
-            prefs[Keys.SNOOZE_MINUTES] = minutes.coerceIn(5, 60)
+            prefs[Keys.SNOOZE_MINUTES] = if (minutes >= 10) 10 else 5
         }
     }
 

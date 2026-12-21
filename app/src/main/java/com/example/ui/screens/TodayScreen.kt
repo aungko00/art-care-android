@@ -49,7 +49,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -67,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.DateKey
 import com.example.data.DoseStatus
+import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
 import com.example.i18n.extraStringsFor
 import com.example.i18n.localizeDigits
@@ -74,6 +77,9 @@ import com.example.ui.ArtCareUiState
 import com.example.ui.components.ArtPrimaryButton
 import com.example.ui.components.DoseTimePickerDialog
 import com.example.ui.theme.statusColors
+import kotlinx.coroutines.delay
+import java.util.Calendar
+import java.util.Locale
 
 @Composable
 fun TodayScreen(
@@ -311,6 +317,32 @@ private fun HeroDoseCard(
         language
     )
 
+    // Live per-second countdown synced to the next scheduled dose time
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(state.settings.reminderHour, state.settings.reminderMinute, isTaken) {
+        while (true) {
+            val current = System.currentTimeMillis()
+            nowMillis = current
+            val sleepMs = 1000L - (current % 1000L)
+            delay(sleepMs.coerceIn(100L, 1000L))
+        }
+    }
+    val countdownText = remember(
+        nowMillis,
+        state.settings.reminderHour,
+        state.settings.reminderMinute,
+        isTaken,
+        language
+    ) {
+        formatLiveCountdown(
+            nowMillis = nowMillis,
+            targetHour = state.settings.reminderHour,
+            targetMinute = state.settings.reminderMinute,
+            isTodayTaken = isTaken,
+            language = language
+        )
+    }
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -414,30 +446,54 @@ private fun HeroDoseCard(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                            .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Alarm,
                                 contentDescription = null,
                                 tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                             Text(
                                 text = formattedTime,
-                                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp),
+                                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 23.sp),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
+                                softWrap = false
                             )
+                            if (state.settings.isReminderEnabled) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isTaken) {
+                                        status.takenBg
+                                    } else {
+                                        status.pendingBg
+                                    },
+                                    modifier = Modifier.testTag("today_live_countdown")
+                                ) {
+                                    Text(
+                                        text = countdownText,
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            fontSize = 12.5.sp,
+                                            fontFeatureSettings = "tnum"
+                                        ),
+                                        color = if (isTaken) status.takenFg else status.pendingFg,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
                         }
 
                         Box(
@@ -451,7 +507,7 @@ private fun HeroDoseCard(
                                 } else {
                                     MaterialTheme.colorScheme.primaryContainer
                                 },
-                                modifier = Modifier.size(38.dp)
+                                modifier = Modifier.size(36.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
@@ -804,3 +860,41 @@ private fun PermissionBannerCard(
         }
     }
 }
+
+private fun formatLiveCountdown(
+    nowMillis: Long,
+    targetHour: Int,
+    targetMinute: Int,
+    isTodayTaken: Boolean,
+    language: AppLanguage
+): String {
+    val target = Calendar.getInstance().apply {
+        timeInMillis = nowMillis
+        set(Calendar.HOUR_OF_DAY, targetHour)
+        set(Calendar.MINUTE, targetMinute)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+        if (isTodayTaken || timeInMillis <= nowMillis) {
+            add(Calendar.DAY_OF_YEAR, 1)
+        }
+    }
+    val remainingSec = ((target.timeInMillis - nowMillis) / 1000L).coerceAtLeast(0L)
+    val hours = (remainingSec / 3600L).toInt()
+    val minutes = ((remainingSec % 3600L) / 60L).toInt()
+    val seconds = (remainingSec % 60L).toInt()
+
+    val hStr = hours.localizeDigits(language)
+    val mStr = String.format(Locale.US, "%02d", minutes).localizeDigits(language)
+    val sStr = String.format(Locale.US, "%02d", seconds).localizeDigits(language)
+
+    return when (language) {
+        AppLanguage.MYANMAR -> "${hStr}နာရီ ${mStr}မိ ${sStr}စ"
+        AppLanguage.THAI -> "${hStr}ชม ${mStr}น ${sStr}ว"
+        AppLanguage.CHINESE -> "${hStr}时 ${mStr}分 ${sStr}秒"
+        AppLanguage.JAPANESE -> "${hStr}時間 ${mStr}分 ${sStr}秒"
+        AppLanguage.KOREAN -> "${hStr}시간 ${mStr}분 ${sStr}초"
+        AppLanguage.HINDI -> "${hStr}घं ${mStr}मि ${sStr}से"
+        else -> "${hStr}h ${mStr}m ${sStr}s"
+    }
+}
+

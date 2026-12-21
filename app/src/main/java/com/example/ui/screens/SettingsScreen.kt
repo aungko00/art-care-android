@@ -261,7 +261,7 @@ fun SettingsScreen(
                                             expanded = showSnoozeMenu,
                                             onDismissRequest = { showSnoozeMenu = false }
                                         ) {
-                                            listOf(5, 10, 15, 20, 30, 60).forEach { minutes ->
+                                            listOf(5, 10).forEach { minutes ->
                                                 DropdownMenuItem(
                                                     text = { Text("${minutes.localizeDigits(language)} ${strings.settingsMinutesUnit}") },
                                                     onClick = {
