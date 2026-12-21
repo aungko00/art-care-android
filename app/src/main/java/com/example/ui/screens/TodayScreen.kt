@@ -348,16 +348,16 @@ private fun HeroDoseCard(
             .fillMaxWidth()
             .testTag("today_hero_card"),
         shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = if (isTaken) status.takenBg else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = 1.dp,
+            width = if (isTaken) 1.2.dp else 1.dp,
             color = if (isTaken) {
-                status.takenBorder.copy(alpha = 0.65f)
+                status.takenBorder
             } else {
                 MaterialTheme.colorScheme.outlineVariant
             }
         ),
-        shadowElevation = 2.dp,
+        shadowElevation = 3.dp,
         tonalElevation = 1.dp
     ) {
         Box(
@@ -365,10 +365,17 @@ private fun HeroDoseCard(
                 .fillMaxWidth()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            status.heroTintStart,
-                            status.heroTintEnd
-                        )
+                        colors = if (isTaken) {
+                            listOf(
+                                status.takenBg,
+                                status.takenBg.copy(alpha = 0.80f)
+                            )
+                        } else {
+                            listOf(
+                                status.heroTintStart,
+                                status.heroTintEnd
+                            )
+                        }
                     )
                 )
         ) {
@@ -429,13 +436,13 @@ private fun HeroDoseCard(
                     }
                 }
 
-                // Theme-harmonized dose-time panel with full live countdown right beneath the time
+                // Inner dose-time box styled strictly with the active Theme (fill, border, countdown, icons)
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                    color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant
+                        width = 1.5.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.48f)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -475,26 +482,12 @@ private fun HeroDoseCard(
                                 )
                             }
                             if (state.settings.isReminderEnabled) {
-                                val countdownBg = if (isTaken) {
-                                    status.takenBg
-                                } else {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-                                }
-                                val countdownFg = if (isTaken) {
-                                    status.takenFg
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                }
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = countdownBg,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
                                     border = BorderStroke(
                                         1.dp,
-                                        if (isTaken) {
-                                            status.takenBorder.copy(alpha = 0.45f)
-                                        } else {
-                                            MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
-                                        }
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)
                                     ),
                                     modifier = Modifier.testTag("today_live_countdown")
                                 ) {
@@ -504,7 +497,7 @@ private fun HeroDoseCard(
                                             fontSize = 13.5.sp,
                                             fontFeatureSettings = "tnum"
                                         ),
-                                        color = countdownFg,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 2,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
