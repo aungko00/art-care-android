@@ -86,7 +86,16 @@ data class UpgradeStrings(
     val updateErrorNoRelease: String,
     val updatePermissionHint: String,
     val updateCurrentBadge: String,
-    val closeButton: String
+    val closeButton: String,
+    // About section strings (no developer credit)
+    val aboutSectionTitle: String,
+    val aboutAppName: String,
+    val aboutPurposeBody: String,
+    val aboutFeatureReminders: String,
+    val aboutFeatureCalendar: String,
+    val aboutFeatureTones: String,
+    val aboutDisclaimerTitle: String,
+    val aboutDisclaimerBody: String
 )
 
 fun UpgradeStrings.themeLabel(mode: AppThemeMode): String = when (mode) {
@@ -193,7 +202,15 @@ fun upgradeStringsFor(language: AppLanguage): UpgradeStrings = when (language) {
         updateErrorNoRelease = "ဗားရှင်းအသစ် မရှိသေးပါ",
         updatePermissionHint = "Install လုပ်ရန် 'Unknown apps' ခွင့်ပြုချက် ဖွင့်ပေးပါ",
         updateCurrentBadge = "လက်ရှိဗားရှင်း",
-        closeButton = "ပိတ်မည်"
+        closeButton = "ပိတ်မည်",
+        aboutSectionTitle = "APP အကြောင်း",
+        aboutAppName = "ART Care",
+        aboutPurposeBody = "နေ့စဉ် ART ဆေးကို အချိန်မှန်သောက်နိုင်စေရန် ကူညီပေးမည့် ရိုးရှင်းပြီး လုံခြုံသော ဆေးသောက်ချိန် သတိပေးအက်ပ် ဖြစ်ပါသည်။",
+        aboutFeatureReminders = "ဆေးသောက်ပြီးကြောင်း အတည်မပြုမချင်း ဆက်လက်သတိပေးမည့် နေ့စဉ်အချိန်မှန် Alarm နှင့် Notification",
+        aboutFeatureCalendar = "နေ့စဉ် ဆေးသောက်မှတ်တမ်းနှင့် လစဉ် ပြက္ခဒိန်ကြည့်ရှုနိုင်ခြင်း",
+        aboutFeatureTones = "စိတ်ကြိုက် Notification နှင့် Alarm သံစဉ်များ ရွေးချယ်အသုံးပြုနိုင်ခြင်း",
+        aboutDisclaimerTitle = "ဆေးပညာဆိုင်ရာ သတိပေးချက်",
+        aboutDisclaimerBody = "ဤအက်ပ်သည် ဆေးသောက်ချိန် သတိပေးရန်အတွက်သာ ဖြစ်ပြီး ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်း၏ ညွှန်ကြားချက်နှင့် ကုသမှုကို အစားမထိုးနိုင်ပါ။ ဆေးနှင့်ပတ်သက်သော အကြံဉာဏ်အတွက် သက်ဆိုင်ရာ ဆရာဝန်နှင့်သာ တိုင်ပင်ပါ။"
     )
     AppLanguage.ENGLISH -> UpgradeStrings(
         tabSchedule = "Schedule",
@@ -270,7 +287,15 @@ fun upgradeStringsFor(language: AppLanguage): UpgradeStrings = when (language) {
         updateErrorNoRelease = "No new version available yet.",
         updatePermissionHint = "Allow installing unknown apps to finish updating",
         updateCurrentBadge = "Current",
-        closeButton = "Close"
+        closeButton = "Close",
+        aboutSectionTitle = "ABOUT",
+        aboutAppName = "ART Care",
+        aboutPurposeBody = "A simple, reliable daily reminder companion designed to help you take your ART medication on time every day.",
+        aboutFeatureReminders = "Persistent daily alarms and notifications until you confirm your dose",
+        aboutFeatureCalendar = "Easy dose tracking with a clear monthly calendar and history",
+        aboutFeatureTones = "Customizable Notification and Alarm sounds to fit your routine",
+        aboutDisclaimerTitle = "Medical Disclaimer",
+        aboutDisclaimerBody = "This app is a scheduling aid only and does not replace advice, diagnosis, or treatment from a doctor or healthcare provider. Always follow your clinician's instructions."
     )
     else -> upgradeFallbackStrings(language)
 }
@@ -287,7 +312,14 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             voiceTestSpeakButton = "ทดสอบเสียง", updateSectionTitle = "อัปเดตแอป", updateCheckButton = "ตรวจสอบอัปเดต",
             updateUpToDate = "ใช้เวอร์ชันล่าสุดแล้ว", updateBugFixesOnly = "• แก้ไขข้อบกพร่องเรียบร้อยแล้ว",
             updateModalTitle = "มีอัปเดตใหม่", updateDownloadInstall = "ดาวน์โหลดและติดตั้ง",
-            updateLater = "ภายหลัง", updateSkipVersion = "ข้ามเวอร์ชันนี้", closeButton = "ปิด"
+            updateLater = "ภายหลัง", updateSkipVersion = "ข้ามเวอร์ชันนี้", closeButton = "ปิด",
+            aboutSectionTitle = "เกี่ยวกับแอป",
+            aboutPurposeBody = "แอปแจ้งเตือนที่เรียบง่ายและเชื่อถือได้ เพื่อช่วยให้คุณทานยา ART ได้ตรงเวลาทุกวัน",
+            aboutFeatureReminders = "แจ้งเตือนและปลุกต่อเนื่องทุกวันจนกว่าจะยืนยันการทานยา",
+            aboutFeatureCalendar = "ติดตามประวัติการทานยาผ่านปฏิทินรายเดือนที่ดูง่าย",
+            aboutFeatureTones = "เลือกเสียงแจ้งเตือนและเสียงปลุกได้ตามต้องการ",
+            aboutDisclaimerTitle = "ข้อควรระวังทางการแพทย์",
+            aboutDisclaimerBody = "แอปนี้เป็นเพียงเครื่องมือช่วยเตือนเวลาเท่านั้น ไม่สามารถใช้แทนคำแนะนำ การวินิจฉัย หรือการรักษาจากแพทย์ได้"
         )
         AppLanguage.CHINESE -> base.copy(
             tabSchedule = "时间", tabVoice = "语音", tabTheme = "主题", tabUpdates = "更新", tabPrivacy = "语言",
@@ -298,7 +330,14 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             voiceTestSpeakButton = "试听提醒", updateSectionTitle = "应用更新", updateCheckButton = "检查更新",
             updateUpToDate = "已是最新版本", updateBugFixesOnly = "• 已修复已知问题。",
             updateModalTitle = "发现新版本", updateDownloadInstall = "下载并安装",
-            updateLater = "稍后", updateSkipVersion = "跳过此版本", closeButton = "关闭"
+            updateLater = "稍后", updateSkipVersion = "跳过此版本", closeButton = "关闭",
+            aboutSectionTitle = "关于应用",
+            aboutPurposeBody = "简洁可靠的每日提醒工具，帮助您每天按时服用 ART 药物。",
+            aboutFeatureReminders = "每日持续提醒与闹钟，直到您确认服药",
+            aboutFeatureCalendar = "清晰的月度日历与服药记录追踪",
+            aboutFeatureTones = "可自定义通知和闹钟铃声",
+            aboutDisclaimerTitle = "医疗免责声明",
+            aboutDisclaimerBody = "本应用仅作服药时间提醒用途，不能替代医生或医疗专业人员的建议、诊断或治疗。"
         )
         AppLanguage.JAPANESE -> base.copy(
             tabSchedule = "時間", tabVoice = "音声", tabTheme = "テーマ", tabUpdates = "更新", tabPrivacy = "言語",
@@ -309,7 +348,14 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             voiceTestSpeakButton = "音声テスト", updateSectionTitle = "アプリ更新", updateCheckButton = "更新を確認",
             updateUpToDate = "最新バージョンです", updateBugFixesOnly = "• 不具合を修正しました。",
             updateModalTitle = "新しいバージョン", updateDownloadInstall = "ダウンロードして更新",
-            updateLater = "あとで", updateSkipVersion = "スキップ", closeButton = "閉じる"
+            updateLater = "あとで", updateSkipVersion = "スキップ", closeButton = "閉じる",
+            aboutSectionTitle = "アプリについて",
+            aboutPurposeBody = "毎日のART服薬を時間どおりにサポートする、シンプルで信頼できるリマインダーアプリです。",
+            aboutFeatureReminders = "服薬を確認するまで通知とアラームでお知らせ",
+            aboutFeatureCalendar = "見やすい月間カレンダーで服薬記録を管理",
+            aboutFeatureTones = "通知音やアラーム音を自由に選択可能",
+            aboutDisclaimerTitle = "医療に関する免責事項",
+            aboutDisclaimerBody = "本アプリは服薬スケジュール管理の補助ツールであり、医師の診断・助言・治療に代わるものではありません。"
         )
         AppLanguage.KOREAN -> base.copy(
             tabSchedule = "시간", tabVoice = "음성", tabTheme = "테마", tabUpdates = "업데이트", tabPrivacy = "언어",
@@ -320,7 +366,14 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             voiceTestSpeakButton = "음성 테스트", updateSectionTitle = "앱 업데이트", updateCheckButton = "업데이트 확인",
             updateUpToDate = "최신 버전입니다", updateBugFixesOnly = "• 버그가 수정되었습니다.",
             updateModalTitle = "업데이트 가능", updateDownloadInstall = "다운로드 및 설치",
-            updateLater = "나중에", updateSkipVersion = "건너뛰기", closeButton = "닫기"
+            updateLater = "나중에", updateSkipVersion = "건너뛰기", closeButton = "닫기",
+            aboutSectionTitle = "앱 정보",
+            aboutPurposeBody = "매일 제시간에 ART 약을 복용하도록 돕는 간단하고 믿을 수 있는 알림 앱입니다.",
+            aboutFeatureReminders = "복용을 확인할 때까지 계속 알려주는 일일 알림 및 알람",
+            aboutFeatureCalendar = "한눈에 보는 월간 달력과 복용 기록 관리",
+            aboutFeatureTones = "원하는 알림음과 알람음 선택 가능",
+            aboutDisclaimerTitle = "의료 안내",
+            aboutDisclaimerBody = "이 앱은 복용 일정 알림용 보조 도구이며 의사나 의료 전문가의 진단, 조언 또는 치료를 대체하지 않습니다."
         )
         AppLanguage.HINDI -> base.copy(
             tabSchedule = "समय", tabVoice = "आवाज़", tabTheme = "थीम", tabUpdates = "अपडेट", tabPrivacy = "भाषा",
@@ -331,7 +384,14 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             voiceTestSpeakButton = "आवाज़ जाँचें", updateSectionTitle = "ऐप अपडेट", updateCheckButton = "अपडेट जाँचें",
             updateUpToDate = "आप नवीनतम संस्करण पर हैं", updateBugFixesOnly = "• बग ठीक किए गए हैं।",
             updateModalTitle = "नया अपडेट उपलब्ध", updateDownloadInstall = "डाउनलोड और इंस्टॉल करें",
-            updateLater = "बाद में", updateSkipVersion = "छोड़ें", closeButton = "बंद करें"
+            updateLater = "बाद में", updateSkipVersion = "छोड़ें", closeButton = "बंद करें",
+            aboutSectionTitle = "ऐप के बारे में",
+            aboutPurposeBody = "हर दिन समय पर ART दवा लेने में मदद करने वाला एक सरल और भरोसेमंद रिमाइंडर ऐप।",
+            aboutFeatureReminders = "दवा की पुष्टि होने तक लगातार दैनिक अलार्म और सूचनाएँ",
+            aboutFeatureCalendar = "मासिक कैलेंडर के साथ आसान दवा रिकॉर्ड ट्रैकिंग",
+            aboutFeatureTones = "अपनी पसंद के अनुसार नोटिफिकेशन और अलार्म टोन चुनें",
+            aboutDisclaimerTitle = "चिकित्सा अस्वीकरण",
+            aboutDisclaimerBody = "यह ऐप केवल समय याद दिलाने के लिए है और डॉक्टर की सलाह, निदान या उपचार का विकल्प नहीं है।"
         )
         AppLanguage.FRENCH -> base.copy(
             tabSchedule = "Horaire", tabVoice = "Voix", tabTheme = "Thème", tabUpdates = "Mises à jour", tabPrivacy = "Langue",
@@ -342,7 +402,14 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             voiceTestSpeakButton = "Tester la voix", updateSectionTitle = "MISES À JOUR", updateCheckButton = "Rechercher des mises à jour",
             updateUpToDate = "Vous utilisez la dernière version", updateBugFixesOnly = "• Corrections de bugs.",
             updateModalTitle = "Mise à jour disponible", updateDownloadInstall = "Télécharger et installer",
-            updateLater = "Plus tard", updateSkipVersion = "Ignorer", closeButton = "Fermer"
+            updateLater = "Plus tard", updateSkipVersion = "Ignorer", closeButton = "Fermer",
+            aboutSectionTitle = "À PROPOS",
+            aboutPurposeBody = "Un rappel quotidien simple et fiable pour vous aider à prendre votre traitement ART à l'heure chaque jour.",
+            aboutFeatureReminders = "Alarmes et notifications persistantes jusqu'à confirmation",
+            aboutFeatureCalendar = "Suivi clair des prises avec calendrier mensuel",
+            aboutFeatureTones = "Sons de notification et d'alarme personnalisables",
+            aboutDisclaimerTitle = "Avertissement médical",
+            aboutDisclaimerBody = "Cette application est uniquement un outil de rappel et ne remplace pas l'avis, le diagnostic ou le traitement d'un médecin."
         )
         AppLanguage.SPANISH -> base.copy(
             tabSchedule = "Horario", tabVoice = "Voz", tabTheme = "Tema", tabUpdates = "Actualiz.", tabPrivacy = "Idioma",
@@ -353,7 +420,14 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             voiceTestSpeakButton = "Probar voz", updateSectionTitle = "ACTUALIZACIONES", updateCheckButton = "Buscar actualizaciones",
             updateUpToDate = "Tienes la última versión", updateBugFixesOnly = "• Corrección de errores.",
             updateModalTitle = "Actualización disponible", updateDownloadInstall = "Descargar e instalar",
-            updateLater = "Más tarde", updateSkipVersion = "Omitir", closeButton = "Cerrar"
+            updateLater = "Más tarde", updateSkipVersion = "Omitir", closeButton = "Cerrar",
+            aboutSectionTitle = "ACERCA DE",
+            aboutPurposeBody = "Un recordatorio diario sencillo y confiable para ayudarte a tomar tu medicación ART a tiempo cada día.",
+            aboutFeatureReminders = "Alarmas y notificaciones persistentes hasta confirmar la dosis",
+            aboutFeatureCalendar = "Seguimiento sencillo con calendario mensual e historial",
+            aboutFeatureTones = "Sonidos de notificación y alarma personalizables",
+            aboutDisclaimerTitle = "Aviso médico",
+            aboutDisclaimerBody = "Esta aplicación es solo una ayuda de programación y no reemplaza el consejo, diagnóstico ni tratamiento de un médico."
         )
         AppLanguage.MALAY -> base.copy(
             tabSchedule = "Jadual", tabVoice = "Suara", tabTheme = "Tema", tabUpdates = "Kemaskini", tabPrivacy = "Bahasa",
@@ -364,7 +438,14 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             voiceTestSpeakButton = "Uji suara", updateSectionTitle = "KEMASKINI APP", updateCheckButton = "Semak kemaskini",
             updateUpToDate = "Versi terkini digunakan", updateBugFixesOnly = "• Pembaikan pepijat.",
             updateModalTitle = "Kemaskini baharu", updateDownloadInstall = "Muat turun & Pasang",
-            updateLater = "Nanti", updateSkipVersion = "Langkau", closeButton = "Tutup"
+            updateLater = "Nanti", updateSkipVersion = "Langkau", closeButton = "Tutup",
+            aboutSectionTitle = "TENTANG",
+            aboutPurposeBody = "Peringatan harian yang ringkas dan boleh dipercayai untuk membantu anda mengambil ubat ART tepat pada masanya setiap hari.",
+            aboutFeatureReminders = "Penggera dan notifikasi berterusan sehingga anda mengesahkan dos",
+            aboutFeatureCalendar = "Penjejakan dos mudah dengan kalendar bulanan",
+            aboutFeatureTones = "Bunyi notifikasi dan penggera yang boleh dipilih",
+            aboutDisclaimerTitle = "Penafian Perubatan",
+            aboutDisclaimerBody = "Aplikasi ini hanyalah alat bantuan jadual dan tidak menggantikan nasihat, diagnosis, atau rawatan daripada doktor."
         )
         else -> base
     }
