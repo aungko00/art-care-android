@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -13,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +45,7 @@ import androidx.compose.material.icons.rounded.Medication
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,12 +63,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.DateKey
@@ -327,14 +339,14 @@ private fun HeroDoseCard(
             delay(sleepMs.coerceIn(100L, 1000L))
         }
     }
-    val countdownText = remember(
+    val countdownInfo = remember(
         nowMillis,
         state.settings.reminderHour,
         state.settings.reminderMinute,
         isTaken,
         language
     ) {
-        formatLiveCountdown(
+        computeCountdownInfo(
             nowMillis = nowMillis,
             targetHour = state.settings.reminderHour,
             targetMinute = state.settings.reminderMinute,
@@ -343,305 +355,504 @@ private fun HeroDoseCard(
         )
     }
 
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.4f
+    val accentDeep = if (isTaken) status.heroDeepTaken else status.heroDeepPending
+    val cardBg = if (isTaken) {
+        if (isDarkTheme) status.takenBg.copy(alpha = 0.75f) else status.takenBg.copy(alpha = 0.42f)
+    } else {
+        status.heroCardBgPending
+    }
+
+    val dialNumeric = remember(state.settings.reminderHour, state.settings.reminderMinute, language) {
+        val h12 = when {
+            state.settings.reminderHour == 0 -> 12
+            state.settings.reminderHour > 12 -> state.settings.reminderHour - 12
+            else -> state.settings.reminderHour
+        }
+        String.format(Locale.US, "%d:%02d", h12, state.settings.reminderMinute).localizeDigits(language)
+    }
+    val dialPeriod = remember(state.settings.reminderHour, language, extras) {
+        if (language == AppLanguage.MYANMAR) {
+            when (state.settings.reminderHour) {
+                in 5..11 -> "မနက်"
+                in 12..15 -> "နေ့လယ်"
+                in 16..18 -> "ညနေ"
+                else -> "ည"
+            }
+        } else {
+            if (state.settings.reminderHour < 12) extras.am else extras.pm
+        }
+    }
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("today_hero_card"),
         shape = RoundedCornerShape(26.dp),
-        color = if (isTaken) status.takenBg else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = if (isTaken) 1.2.dp else 1.dp,
-            color = if (isTaken) {
-                status.takenBorder
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            }
-        ),
-        shadowElevation = 3.dp,
-        tonalElevation = 1.dp
+        color = cardBg,
+        border = BorderStroke(width = 1.6.dp, color = accentDeep),
+        shadowElevation = 2.dp
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        colors = if (isTaken) {
-                            listOf(
-                                status.takenBg,
-                                status.takenBg.copy(alpha = 0.80f)
-                            )
-                        } else {
-                            listOf(
-                                status.heroTintStart,
-                                status.heroTintEnd
-                            )
-                        }
-                    )
-                )
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(
+            // Header row: Scheduled icon + label on left, status badge on right
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Compact balanced header row (no dead gap above the time!)
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(accentDeep.copy(alpha = if (isDarkTheme) 0.38f else 0.14f)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    if (isTaken) status.takenFg.copy(alpha = 0.16f)
-                                    else MaterialTheme.colorScheme.primaryContainer
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Medication,
-                                contentDescription = null,
-                                tint = if (isTaken) status.takenFg else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Text(
-                            text = strings.scheduledAtPrefix,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.SemiBold
+                        Icon(
+                            imageVector = Icons.Rounded.Medication,
+                            contentDescription = null,
+                            tint = if (isDarkTheme) Color.White else accentDeep,
+                            modifier = Modifier.size(17.dp)
                         )
                     }
+                    Text(
+                        text = strings.scheduledAtPrefix,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
 
-                    val onTakenSolid = if (status.takenFg.luminance() > 0.45f) Color(0xFF062619) else Color.White
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (isTaken) status.takenFg else status.pendingBg,
-                        modifier = Modifier.testTag("today_status_badge")
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (isTaken) status.heroDeepTaken else status.pendingBg,
+                    border = if (isTaken) null else BorderStroke(1.dp, status.pendingBorder.copy(alpha = 0.7f)),
+                    modifier = Modifier.testTag("today_status_badge")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
+                        if (isTaken) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(13.dp)
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(status.pendingFg)
+                            )
+                        }
                         Text(
                             text = if (isTaken) strings.statusTaken else strings.statusPending,
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (isTaken) onTakenSolid else status.pendingFg,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                            color = if (isTaken) Color.White else status.pendingFg,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
+            }
 
-                // Inner dose-time box styled strictly with the active Theme (fill, border, countdown, icons)
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(
-                        width = 1.5.dp,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.48f)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable(onClick = onEditTime)
-                        .testTag("today_time_edit_button")
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Alarm,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Text(
-                                    text = formattedTime,
-                                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 27.sp),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            if (state.settings.isReminderEnabled) {
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)
-                                    ),
-                                    modifier = Modifier.testTag("today_live_countdown")
-                                ) {
-                                    Text(
-                                        text = countdownText,
-                                        style = MaterialTheme.typography.labelLarge.copy(
-                                            fontSize = 13.5.sp,
-                                            fontFeatureSettings = "tnum"
-                                        ),
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 2,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                    )
-                                }
-                            }
-                        }
+            // Main two-column layout: Left circular time + progress ring, Right info + button stack
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                DoseClockRing(
+                    timeNumeric = dialNumeric,
+                    timePeriod = dialPeriod,
+                    isTaken = isTaken,
+                    progressFraction = if (isTaken) 1f else countdownInfo.progressFraction,
+                    ringColor = if (isTaken) status.heroDeepTaken else status.heroRingStart,
+                    dialColor = if (isTaken) status.heroDeepTaken else status.heroRingStart,
+                    trackColor = if (isTaken) {
+                        if (isDarkTheme) Color(0xFF174E3B) else Color(0xFFBCEAD8)
+                    } else {
+                        status.heroTrackPending
+                    },
+                    gapColor = cardBg,
+                    editBadgeBg = when {
+                        isTaken -> status.heroDeepTaken
+                        isDarkTheme -> Color(0xFFE2E7EF)
+                        else -> status.heroRingStart
+                    },
+                    editBadgeIconTint = when {
+                        isTaken -> Color.White
+                        isDarkTheme -> Color(0xFF181B20)
+                        else -> Color.White
+                    },
+                    editContentDescription = extras.tapToChangeTime,
+                    onEditClick = onEditTime
+                )
 
-                        Box(
-                            modifier = Modifier.size(48.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(38.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Edit,
-                                        contentDescription = extras.tapToChangeTime,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Action Area: Confirm Button <-> Stacked Full-Width Confirmed Card
                 AnimatedContent(
                     targetState = isTaken,
                     transitionSpec = {
                         (fadeIn() + scaleIn(initialScale = 0.96f)) togetherWith fadeOut()
                     },
-                    label = "dose_action_transition"
+                    modifier = Modifier.weight(1f),
+                    label = "hero_right_column_transition"
                 ) { taken ->
                     if (taken) {
                         val confirmedTime = state.todayRecord?.confirmedAtMillis?.let {
                             DateKey.formatMillisTime(it, language)
                         }
-                        val onTakenSolid = if (status.takenFg.luminance() > 0.45f) Color(0xFF062619) else Color.White
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = status.takenBg,
-                            border = BorderStroke(1.2.dp, status.takenBorder),
-                            modifier = Modifier.fillMaxWidth()
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            // Deep Emerald confirmation card
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = status.heroDeepTaken,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(38.dp)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(status.takenFg),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.CheckCircle,
-                                            contentDescription = null,
-                                            tint = onTakenSolid,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
+                                    Icon(
+                                        imageVector = Icons.Rounded.CheckCircle,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(20.dp)
+                                    )
                                     Column(
                                         modifier = Modifier.weight(1f),
                                         verticalArrangement = Arrangement.spacedBy(2.dp)
                                     ) {
-                                        Text(
+                                        AutoFitSingleLineText(
                                             text = strings.doseConfirmedTitle,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = status.takenFg,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = Color.White,
                                             fontWeight = FontWeight.Bold,
-                                            maxLines = 2
+                                            maxFontSize = 13.sp,
+                                            minFontSize = 8.sp
                                         )
-                                        Text(
+                                        AutoFitSingleLineText(
                                             text = if (confirmedTime != null) {
                                                 "${strings.confirmedAtLabel}: $confirmedTime"
                                             } else {
                                                 strings.doseConfirmedSubtitle
                                             },
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    }
-                                }
-
-                                Surface(
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, status.takenBorder.copy(alpha = 0.65f)),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .clickable(onClick = onUndoToday)
-                                        .heightIn(min = 48.dp)
-                                        .testTag("undo_today_button")
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Replay,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = strings.undoDoseButton,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White.copy(alpha = 0.90f),
+                                            fontWeight = FontWeight.Medium,
+                                            maxFontSize = 11.5.sp,
+                                            minFontSize = 8.sp
                                         )
                                     }
                                 }
                             }
+
+                            // Solid deep Royal Indigo / Theme Undo button
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = status.heroDeepPending,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable(onClick = onUndoToday)
+                                    .testTag("undo_today_button")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Replay,
+                                        contentDescription = null,
+                                        tint = status.heroDeepPendingOn,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    AutoFitSingleLineText(
+                                        text = strings.undoDoseButton,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = status.heroDeepPendingOn,
+                                        fontWeight = FontWeight.Bold,
+                                        maxFontSize = 13.sp,
+                                        minFontSize = 8.sp
+                                    )
+                                }
+                            }
                         }
                     } else {
-                        ArtPrimaryButton(
-                            text = strings.confirmDoseButton,
-                            icon = Icons.Rounded.CheckCircle,
-                            onClick = onConfirmTaken,
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            testTag = "confirm_dose_button"
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            // Deep Royal Indigo / Theme Pending info card with "Time Remaining" label
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = status.heroDeepPending,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Schedule,
+                                            contentDescription = null,
+                                            tint = status.heroDeepPendingOn,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        AutoFitSingleLineText(
+                                            text = timeRemainingLabel(language),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = status.heroDeepPendingOn,
+                                            fontWeight = FontWeight.Bold,
+                                            maxFontSize = 13.sp,
+                                            minFontSize = 8.5.sp
+                                        )
+                                    }
+                                    if (state.settings.isReminderEnabled) {
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = Color.White.copy(alpha = 0.16f),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("today_live_countdown")
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                AutoFitSingleLineText(
+                                                    text = countdownInfo.text,
+                                                    style = MaterialTheme.typography.labelMedium.copy(
+                                                        fontFeatureSettings = "tnum"
+                                                    ),
+                                                    color = Color.White,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxFontSize = 11.5.sp,
+                                                    minFontSize = 8.sp,
+                                                    textAlign = TextAlign.Center
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Deep Royal Indigo / Theme Confirm Dose Taken button
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = status.heroDeepPending,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable(onClick = onConfirmTaken)
+                                    .testTag("confirm_dose_button")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CheckCircle,
+                                        contentDescription = null,
+                                        tint = status.heroDeepPendingOn,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    AutoFitSingleLineText(
+                                        text = strings.confirmDoseButton,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = status.heroDeepPendingOn,
+                                        fontWeight = FontWeight.Bold,
+                                        maxFontSize = 13.sp,
+                                        minFontSize = 8.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DoseClockRing(
+    timeNumeric: String,
+    timePeriod: String,
+    isTaken: Boolean,
+    progressFraction: Float,
+    ringColor: Color,
+    dialColor: Color,
+    trackColor: Color,
+    gapColor: Color,
+    editBadgeBg: Color,
+    editBadgeIconTint: Color,
+    editContentDescription: String,
+    onEditClick: () -> Unit
+) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = progressFraction.coerceIn(0.03f, 1f),
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+        label = "dose_ring_sweep"
+    )
+
+    Box(
+        modifier = Modifier
+            .size(108.dp)
+            .testTag("today_time_edit_button"),
+        contentAlignment = Alignment.Center
+    ) {
+        // Clickable circular dial area (clipped here so the floating Edit badge is never clipped)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .clickable(onClick = onEditClick),
+            contentAlignment = Alignment.Center
+        ) {
+            // Flat solid progress ring track + solid active sweep arc (zero gradients)
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val strokePx = 6.5.dp.toPx()
+                val inset = strokePx / 2f + 2.dp.toPx()
+                val arcSize = Size(size.width - inset * 2f, size.height - inset * 2f)
+                val topLeft = Offset(inset, inset)
+
+                drawArc(
+                    color = trackColor,
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                )
+
+                drawArc(
+                    color = ringColor,
+                    startAngle = -90f,
+                    sweepAngle = 360f * animatedProgress,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                )
+            }
+
+            // Card-matched gap spacer ring around the solid inner circle
+            Box(
+                modifier = Modifier
+                    .size(88.dp)
+                    .clip(CircleShape)
+                    .background(gapColor),
+                contentAlignment = Alignment.Center
+            ) {
+                // Solid deep circular dial holding icon + bold time + period
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                        .background(dialColor),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isTaken) Icons.Rounded.CheckCircle else Icons.Rounded.Alarm,
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = 0.94f),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = timeNumeric,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontSize = 19.5.sp,
+                                lineHeight = 21.sp,
+                                fontFeatureSettings = "tnum"
+                            ),
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = timePeriod,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.5.sp,
+                                lineHeight = 12.sp
+                            ),
+                            color = Color.White.copy(alpha = 0.90f),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center
                         )
                     }
+                }
+            }
+        }
+
+        // Prominent unclipped solid Edit badge at top-right edge (48.dp minimum touch target)
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 6.dp, y = (-6).dp)
+                .size(48.dp)
+                .clickable(onClick = onEditClick),
+            contentAlignment = Alignment.TopEnd
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = editBadgeBg,
+                border = BorderStroke(2.2.dp, gapColor),
+                shadowElevation = 5.dp,
+                modifier = Modifier
+                    .padding(top = 2.dp, end = 2.dp)
+                    .size(32.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = editContentDescription,
+                        tint = editBadgeIconTint,
+                        modifier = Modifier.size(17.dp)
+                    )
                 }
             }
         }
@@ -868,13 +1079,18 @@ private fun PermissionBannerCard(
     }
 }
 
-private fun formatLiveCountdown(
+private data class CountdownInfo(
+    val text: String,
+    val progressFraction: Float
+)
+
+private fun computeCountdownInfo(
     nowMillis: Long,
     targetHour: Int,
     targetMinute: Int,
     isTodayTaken: Boolean,
     language: AppLanguage
-): String {
+): CountdownInfo {
     val target = Calendar.getInstance().apply {
         timeInMillis = nowMillis
         set(Calendar.HOUR_OF_DAY, targetHour)
@@ -886,6 +1102,9 @@ private fun formatLiveCountdown(
         }
     }
     val remainingSec = ((target.timeInMillis - nowMillis) / 1000L).coerceAtLeast(0L)
+    val daySeconds = 86_400f
+    val elapsedFraction = ((daySeconds - remainingSec.toFloat()) / daySeconds).coerceIn(0.04f, 1f)
+
     val hours = (remainingSec / 3600L).toInt()
     val minutes = ((remainingSec % 3600L) / 60L).toInt()
     val seconds = (remainingSec % 60L).toInt()
@@ -894,7 +1113,7 @@ private fun formatLiveCountdown(
     val mStr = String.format(Locale.US, "%02d", minutes).localizeDigits(language)
     val sStr = String.format(Locale.US, "%02d", seconds).localizeDigits(language)
 
-    return when (language) {
+    val text = when (language) {
         AppLanguage.MYANMAR -> "$hStr နာရီ $mStr မိနစ် $sStr စက္ကန့်"
         AppLanguage.THAI -> "$hStr ชั่วโมง $mStr นาที $sStr วินาที"
         AppLanguage.CHINESE -> "$hStr 小时 $mStr 分钟 $sStr 秒"
@@ -904,7 +1123,66 @@ private fun formatLiveCountdown(
         AppLanguage.FRENCH -> "$hStr h $mStr min $sStr s"
         AppLanguage.SPANISH -> "$hStr h $mStr min $sStr s"
         AppLanguage.MALAY -> "$hStr jam $mStr min $sStr saat"
-        else -> "$hStr hr $mStr min $sStr sec"
+        else -> "$hStr hr $mStr min $sStr sec remaining"
     }
+    return CountdownInfo(text = text, progressFraction = elapsedFraction)
 }
+
+@Composable
+private fun AutoFitSingleLineText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    fontWeight: FontWeight,
+    maxFontSize: TextUnit,
+    minFontSize: TextUnit = 8.sp,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign = TextAlign.Start
+) {
+    var fontSize by remember(text, maxFontSize, minFontSize) { mutableStateOf(maxFontSize) }
+    var readyToDraw by remember(text, maxFontSize, minFontSize) { mutableStateOf(false) }
+
+    Text(
+        text = text,
+        style = style.copy(fontSize = fontSize),
+        color = color,
+        fontWeight = fontWeight,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        textAlign = textAlign,
+        onTextLayout = { result ->
+            if (result.hasVisualOverflow && fontSize > minFontSize) {
+                val next = (fontSize.value - 0.5f).coerceAtLeast(minFontSize.value)
+                if (next < fontSize.value) {
+                    fontSize = next.sp
+                } else {
+                    readyToDraw = true
+                }
+            } else {
+                readyToDraw = true
+            }
+        },
+        modifier = modifier.drawWithContent {
+            if (readyToDraw) {
+                drawContent()
+            }
+        }
+    )
+}
+
+private fun timeRemainingLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.MYANMAR -> "ဆေးသောက်ရန်ကျန်ချိန်"
+    AppLanguage.THAI -> "เวลาที่เหลือก่อนทานยา"
+    AppLanguage.CHINESE -> "距下次服药剩余"
+    AppLanguage.JAPANESE -> "次の服用まであと"
+    AppLanguage.KOREAN -> "다음 복용까지 남은 시간"
+    AppLanguage.HINDI -> "अगली खुराक में शेष समय"
+    AppLanguage.FRENCH -> "Temps restant"
+    AppLanguage.SPANISH -> "Tiempo restante"
+    AppLanguage.MALAY -> "Masa berbaki"
+    else -> "Time Remaining"
+}
+
+
 

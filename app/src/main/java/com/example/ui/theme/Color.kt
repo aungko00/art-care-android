@@ -85,7 +85,16 @@ data class StatusPalette(
     val missedBorder: Color,
     val hoverTint: Color,
     val heroTintStart: Color,
-    val heroTintEnd: Color
+    val heroTintEnd: Color,
+    val heroCardBgPending: Color,
+    val heroDeepPending: Color,
+    val heroDeepPendingOn: Color,
+    val heroRingStart: Color,
+    val heroRingEnd: Color,
+    val heroTrackPending: Color,
+    val heroDeepTaken: Color,
+    val heroRingTakenStart: Color,
+    val heroRingTakenEnd: Color
 )
 
 val LightStatusPalette = StatusPalette(
@@ -100,7 +109,16 @@ val LightStatusPalette = StatusPalette(
     missedBorder = Color(0xFFE99AA7),
     hoverTint = Color(0x142E343B),
     heroTintStart = Color(0xFFFFFFFF),
-    heroTintEnd = Color(0xFFE8EBF0)
+    heroTintEnd = Color(0xFFE8EBF0),
+    heroCardBgPending = Color(0xFFF0F3F8),
+    heroDeepPending = Color(0xFF1F2B3D),
+    heroDeepPendingOn = Color.White,
+    heroRingStart = Color(0xFF23389A),
+    heroRingEnd = Color(0xFF23389A),
+    heroTrackPending = Color(0xFFD9E0E8),
+    heroDeepTaken = Color(0xFF066E51),
+    heroRingTakenStart = Color(0xFF066E51),
+    heroRingTakenEnd = Color(0xFF066E51)
 )
 
 val DarkStatusPalette = StatusPalette(
@@ -115,7 +133,16 @@ val DarkStatusPalette = StatusPalette(
     missedBorder = Color(0xFF833446),
     hoverTint = Color(0x22D9DEE5),
     heroTintStart = Color(0xFF1E2228),
-    heroTintEnd = Color(0xFF16191D)
+    heroTintEnd = Color(0xFF16191D),
+    heroCardBgPending = Color(0xFF1C1F24),
+    heroDeepPending = Color(0xFF3B424D),
+    heroDeepPendingOn = Color.White,
+    heroRingStart = Color(0xFF23389A),
+    heroRingEnd = Color(0xFF23389A),
+    heroTrackPending = Color(0xFF2C313A),
+    heroDeepTaken = Color(0xFF066E51),
+    heroRingTakenStart = Color(0xFF066E51),
+    heroRingTakenEnd = Color(0xFF066E51)
 )
 
 val OliveStatusPalette = StatusPalette(
@@ -130,7 +157,16 @@ val OliveStatusPalette = StatusPalette(
     missedBorder = Color(0xFFE89B9B),
     hoverTint = Color(0x14585D43),
     heroTintStart = Color(0xFFFFFFFF),
-    heroTintEnd = Color(0xFFEBE8DE)
+    heroTintEnd = Color(0xFFEBE8DE),
+    heroCardBgPending = Color(0xFFF2F1E8),
+    heroDeepPending = Color(0xFF3A4326),
+    heroDeepPendingOn = Color.White,
+    heroRingStart = Color(0xFF23389A),
+    heroRingEnd = Color(0xFF23389A),
+    heroTrackPending = Color(0xFFDFDEC9),
+    heroDeepTaken = Color(0xFF066E51),
+    heroRingTakenStart = Color(0xFF066E51),
+    heroRingTakenEnd = Color(0xFF066E51)
 )
 
 val IndigoStatusPalette = StatusPalette(
@@ -145,7 +181,16 @@ val IndigoStatusPalette = StatusPalette(
     missedBorder = Color(0xFFEB98B2),
     hoverTint = Color(0x14303F9F),
     heroTintStart = Color(0xFFFFFFFF),
-    heroTintEnd = Color(0xFFE4E9FA)
+    heroTintEnd = Color(0xFFE4E9FA),
+    heroCardBgPending = Color(0xFFF1F4FE),
+    heroDeepPending = Color(0xFF23389A),
+    heroDeepPendingOn = Color.White,
+    heroRingStart = Color(0xFF23389A),
+    heroRingEnd = Color(0xFF23389A),
+    heroTrackPending = Color(0xFFDCE4FA),
+    heroDeepTaken = Color(0xFF066E51),
+    heroRingTakenStart = Color(0xFF066E51),
+    heroRingTakenEnd = Color(0xFF066E51)
 )
 
 val TealStatusPalette = StatusPalette(
@@ -160,7 +205,16 @@ val TealStatusPalette = StatusPalette(
     missedBorder = Color(0xFFE99AA7),
     hoverTint = Color(0x140A6962),
     heroTintStart = Color(0xFFFFFFFF),
-    heroTintEnd = Color(0xFFE1F0EE)
+    heroTintEnd = Color(0xFFE1F0EE),
+    heroCardBgPending = Color(0xFFECF7F6),
+    heroDeepPending = Color(0xFF075450),
+    heroDeepPendingOn = Color.White,
+    heroRingStart = Color(0xFF23389A),
+    heroRingEnd = Color(0xFF23389A),
+    heroTrackPending = Color(0xFFCDEAE7),
+    heroDeepTaken = Color(0xFF066E51),
+    heroRingTakenStart = Color(0xFF066E51),
+    heroRingTakenEnd = Color(0xFF066E51)
 )
 
 val LocalStatusPalette = staticCompositionLocalOf { LightStatusPalette }
