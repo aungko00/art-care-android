@@ -20,11 +20,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -125,8 +128,8 @@ fun TodayScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Compact Greeting + Pulsing Readiness Status Banner
             item {
@@ -134,20 +137,24 @@ fun TodayScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 2.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text(
+                    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        AutoFitSingleLineText(
                             text = greeting,
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxFontSize = 20.sp,
+                            minFontSize = 14.sp
                         )
-                        Text(
+                        AutoFitSingleLineText(
                             text = state.today.formatReadable(strings, language),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            maxFontSize = 12.sp,
+                            minFontSize = 9.sp
                         )
                     }
 
@@ -173,22 +180,24 @@ fun TodayScreen(
                         ) {
                             Row(
                                 modifier = Modifier
-                                    .padding(horizontal = 12.dp, vertical = 7.dp)
+                                    .padding(horizontal = 12.dp, vertical = 5.dp)
                                     .alpha(pulseAlpha),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(10.dp)
+                                        .size(9.dp)
                                         .clip(CircleShape)
                                         .background(status.takenFg)
                                 )
-                                Text(
+                                AutoFitSingleLineText(
                                     text = extras.alertsActiveLabel,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+                                    style = MaterialTheme.typography.titleSmall,
                                     color = status.takenFg,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxFontSize = 13.sp,
+                                    minFontSize = 9.sp
                                 )
                             }
                         }
@@ -266,11 +275,13 @@ fun TodayScreen(
                 )
             }
 
-            // Soft borderless side-by-side stat pills
+            // Uniform equal-height side-by-side stat pills across all 10 languages
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatTileCard(
                         icon = Icons.Rounded.LocalFireDepartment,
@@ -278,7 +289,9 @@ fun TodayScreen(
                         value = "${state.currentStreak.localizeDigits(language)} ${strings.statDaysUnit}",
                         accentColor = status.pendingFg,
                         accentBg = status.pendingBg,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     )
                     StatTileCard(
                         icon = Icons.Rounded.Verified,
@@ -286,7 +299,9 @@ fun TodayScreen(
                         value = state.adherence30Days?.let { "${it.localizeDigits(language)}%" } ?: "—",
                         accentColor = status.takenFg,
                         accentBg = status.takenBg,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     )
                 }
             }
@@ -407,8 +422,8 @@ private fun HeroDoseCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Header row: Scheduled icon + label on left, status badge on right
             Row(
@@ -420,11 +435,14 @@ private fun HeroDoseCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(30.dp)
+                            .size(28.dp)
                             .clip(CircleShape)
                             .background(accentDeep.copy(alpha = if (isDarkTheme) 0.38f else 0.14f)),
                         contentAlignment = Alignment.Center
@@ -433,14 +451,16 @@ private fun HeroDoseCard(
                             imageVector = Icons.Rounded.Medication,
                             contentDescription = null,
                             tint = if (isDarkTheme) Color.White else accentDeep,
-                            modifier = Modifier.size(17.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
-                    Text(
+                    AutoFitSingleLineText(
                         text = strings.scheduledAtPrefix,
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxFontSize = 14.sp,
+                        minFontSize = 9.5.sp
                     )
                 }
 
@@ -893,19 +913,21 @@ private fun StatTileCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 6.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(34.dp)
                     .clip(CircleShape)
                     .background(accentBg),
                 contentAlignment = Alignment.Center
@@ -914,23 +936,28 @@ private fun StatTileCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                AutoFitSingleLineText(
                     text = value,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1
+                    maxFontSize = 18.sp,
+                    minFontSize = 10.sp
                 )
-                Text(
+                AutoFitSingleLineText(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    fontWeight = FontWeight.SemiBold,
+                    maxFontSize = 11.sp,
+                    minFontSize = 7.5.sp
                 )
             }
         }
@@ -955,47 +982,59 @@ private fun SevenDayStripCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                AutoFitSingleLineText(
                     text = strings.last7DaysTitle,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxFontSize = 13.5.sp,
+                    minFontSize = 9.sp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 )
                 val calLinkInk = if (isArtDarkTheme()) Color(0xFFF0F3F8) else MaterialTheme.colorScheme.primary
-                Soft3DPillSurface(
-                    shape = RoundedCornerShape(50),
-                    elevation = 4.dp,
-                    borderWidth = 1.4.dp,
-                    onClick = onOpenCalendar,
-                    rippleColor = calLinkInk,
-                    testTag = "open_calendar_link",
-                    modifier = Modifier.heightIn(min = 48.dp)
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onOpenCalendar)
+                        .testTag("open_calendar_link"),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    Soft3DPillSurface(
+                        shape = RoundedCornerShape(50),
+                        elevation = 5.dp,
+                        borderWidth = 1.4.dp
                     ) {
-                        Text(
-                            text = strings.viewCalendarLink,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = calLinkInk,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = null,
-                            tint = calLinkInk,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            AutoFitSingleLineText(
+                                text = strings.viewCalendarLink,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = calLinkInk,
+                                fontWeight = FontWeight.Bold,
+                                maxFontSize = 11.5.sp,
+                                minFontSize = 8.sp
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                tint = calLinkInk,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -1022,12 +1061,12 @@ private fun SevenDayStripCard(
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(16.dp))
                             .clickable { onDayTap(day) }
-                            .padding(vertical = 4.dp)
+                            .padding(vertical = 2.dp)
                             .testTag("strip_day_${day.key}")
                     ) {
                         Text(
@@ -1039,7 +1078,7 @@ private fun SevenDayStripCard(
                         )
                         Box(
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(34.dp)
                                 .clip(CircleShape)
                                 .background(bgColor),
                             contentAlignment = Alignment.Center

@@ -90,9 +90,9 @@ fun artCareTypography(
     }
 
     val lineBoost = when (language) {
-        AppLanguage.MYANMAR -> 1.18f
-        AppLanguage.THAI, AppLanguage.HINDI -> 1.10f
-        else -> 1.02f
+        AppLanguage.MYANMAR -> 1.04f
+        AppLanguage.THAI, AppLanguage.HINDI -> 1.03f
+        else -> 1.00f
     }
 
     return Typography(
