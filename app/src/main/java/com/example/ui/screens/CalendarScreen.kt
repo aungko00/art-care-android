@@ -64,7 +64,10 @@ import com.example.i18n.LocalAppStrings
 import com.example.i18n.extraStringsFor
 import com.example.i18n.localizeDigits
 import com.example.ui.ArtCareUiState
+import com.example.ui.components.Soft3DCircleIconButton
+import com.example.ui.components.Soft3DPillSurface
 import com.example.ui.components.hoverScaleAndCursor
+import com.example.ui.components.isArtDarkTheme
 import com.example.ui.components.rememberHoverPressState
 import com.example.ui.theme.statusColors
 
@@ -96,8 +99,8 @@ fun CalendarScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Monthly adherence summary card
             item {
@@ -105,7 +108,7 @@ fun CalendarScreen(
                     shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 4.dp,
+                    shadowElevation = 6.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -166,7 +169,7 @@ fun CalendarScreen(
                     shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 4.dp,
+                    shadowElevation = 6.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -179,20 +182,17 @@ fun CalendarScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val prevHover = rememberHoverPressState(hoverScale = 1.08f)
-                            IconButton(
+                            val prevHover = rememberHoverPressState(hoverScale = 1.06f)
+                            Soft3DCircleIconButton(
+                                icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                                contentDescription = extras.previousMonthDesc,
+                                iconTint = MaterialTheme.colorScheme.primary,
                                 onClick = onPrevMonth,
-                                interactionSource = prevHover.interactionSource,
-                                modifier = Modifier
-                                    .hoverScaleAndCursor(prevHover)
-                                    .testTag("calendar_prev_month")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                                    contentDescription = extras.previousMonthDesc,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                                visualSize = 38.dp,
+                                iconSize = 22.dp,
+                                testTag = "calendar_prev_month",
+                                modifier = Modifier.hoverScaleAndCursor(prevHover)
+                            )
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 AnimatedContent(
@@ -208,40 +208,51 @@ fun CalendarScreen(
                                     )
                                 }
                                 if (!isCurrentMonth) {
-                                    TextButton(
+                                    val todayLinkInk = if (isArtDarkTheme()) Color(0xFFF0F3F8) else MaterialTheme.colorScheme.primary
+                                    Soft3DPillSurface(
+                                        shape = RoundedCornerShape(50),
+                                        elevation = 4.dp,
+                                        borderWidth = 1.3.dp,
                                         onClick = onJumpToToday,
-                                        shape = RoundedCornerShape(22.dp),
+                                        rippleColor = todayLinkInk,
+                                        testTag = "calendar_jump_today",
                                         modifier = Modifier
+                                            .padding(top = 4.dp)
                                             .heightIn(min = 48.dp)
-                                            .testTag("calendar_jump_today")
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.CalendarToday,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                        Text(
-                                            text = " ${strings.jumpToToday}",
-                                            style = MaterialTheme.typography.labelMedium
-                                        )
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.CalendarToday,
+                                                contentDescription = null,
+                                                tint = todayLinkInk,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Text(
+                                                text = strings.jumpToToday,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = todayLinkInk,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
                                     }
                                 }
                             }
 
-                            val nextHover = rememberHoverPressState(hoverScale = 1.08f)
-                            IconButton(
+                            val nextHover = rememberHoverPressState(hoverScale = 1.06f)
+                            Soft3DCircleIconButton(
+                                icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = extras.nextMonthDesc,
+                                iconTint = MaterialTheme.colorScheme.primary,
                                 onClick = onNextMonth,
-                                interactionSource = nextHover.interactionSource,
-                                modifier = Modifier
-                                    .hoverScaleAndCursor(nextHover)
-                                    .testTag("calendar_next_month")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                    contentDescription = extras.nextMonthDesc,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                                visualSize = 38.dp,
+                                iconSize = 22.dp,
+                                testTag = "calendar_next_month",
+                                modifier = Modifier.hoverScaleAndCursor(nextHover)
+                            )
                         }
 
                         // Localized Weekday Row
@@ -323,7 +334,7 @@ fun CalendarScreen(
                     shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 4.dp,
+                    shadowElevation = 6.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(

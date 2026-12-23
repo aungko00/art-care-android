@@ -114,17 +114,15 @@ fun UpdateAvailableDialog(
                             maxLines = 2
                         )
                     }
-                    IconButton(
+                    Soft3DCircleIconButton(
+                        icon = Icons.Rounded.Close,
+                        contentDescription = upgradeStrings.closeButton,
                         onClick = onDismiss,
                         enabled = !isDownloading,
-                        modifier = Modifier.testTag("update_dialog_close")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = upgradeStrings.closeButton,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                        visualSize = 36.dp,
+                        iconSize = 18.dp,
+                        testTag = "update_dialog_close"
+                    )
                 }
 
                 // Current -> New version pill card

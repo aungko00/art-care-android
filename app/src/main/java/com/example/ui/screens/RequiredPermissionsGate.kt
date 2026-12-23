@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.example.i18n.AppLanguage
 import com.example.ui.components.ArtPrimaryButton
 import com.example.ui.components.LanguageDropdownButton
+import com.example.ui.components.Soft3DPillSurface
 import com.example.ui.theme.statusColors
 
 private data class GateStrings(
@@ -175,7 +176,7 @@ fun RequiredPermissionsGate(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primaryContainer,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 3.dp,
+                    shadowElevation = 6.dp,
                     modifier = Modifier.size(68.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -248,7 +249,7 @@ fun RequiredPermissionsGate(
                     shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 4.dp,
+                    shadowElevation = 6.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -284,7 +285,7 @@ private fun PermissionGateCard(
             1.dp,
             if (granted) status.takenBorder else MaterialTheme.colorScheme.outlineVariant
         ),
-        shadowElevation = 4.dp,
+        shadowElevation = 6.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -331,14 +332,18 @@ private fun PermissionGateCard(
             }
 
             if (granted) {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = status.takenBg,
-                    border = BorderStroke(1.dp, status.takenBorder),
+                Soft3DPillSurface(
+                    shape = RoundedCornerShape(50),
+                    elevation = 4.dp,
+                    borderWidth = 1.4.dp,
+                    tint = status.takenFg,
+                    tintStrength = 0.05f,
+                    borderAccent = status.takenFg,
+                    borderAccentStrength = 0.28f,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
@@ -346,7 +351,7 @@ private fun PermissionGateCard(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
                             tint = status.takenFg,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(17.dp)
                         )
                         Text(
                             text = " $allowedText",

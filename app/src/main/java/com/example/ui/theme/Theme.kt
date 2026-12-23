@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.i18n.AppLanguage
 
 enum class AppThemeMode(
     val id: String,
@@ -231,6 +232,7 @@ fun resolveIsDark(themeMode: AppThemeMode): Boolean =
 fun ArtCareTheme(
     themeMode: AppThemeMode = AppThemeMode.SOFT_INDIGO,
     isMyanmar: Boolean = false,
+    language: AppLanguage = if (isMyanmar) AppLanguage.MYANMAR else AppLanguage.ENGLISH,
     content: @Composable () -> Unit
 ) {
     val colorScheme: ColorScheme
@@ -262,7 +264,7 @@ fun ArtCareTheme(
     CompositionLocalProvider(LocalStatusPalette provides statusPalette) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = artCareTypography(isMyanmar = isMyanmar),
+            typography = artCareTypography(isMyanmar = isMyanmar, language = language),
             shapes = ArtCareShapes,
             content = content
         )

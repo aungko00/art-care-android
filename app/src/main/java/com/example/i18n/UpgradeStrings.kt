@@ -12,6 +12,7 @@ data class UpgradeStrings(
     val tabTheme: String,
     val tabUpdates: String,
     val tabPrivacy: String,
+    val tabAbout: String = "About",
     // Theme names & labels
     val themeTitle: String,
     val themeSubtitle: String,
@@ -134,6 +135,7 @@ fun upgradeStringsFor(language: AppLanguage): UpgradeStrings = when (language) {
         tabTheme = "Theme",
         tabUpdates = "Update",
         tabPrivacy = "ဘာသာ",
+        tabAbout = "အကြောင်း",
         themeTitle = "အက်ပ်အရောင်ပုံစံ (Theme)",
         themeSubtitle = "နှစ်သက်ရာ အရောင်ပုံစံကို တိုက်ရိုက်ပြောင်းလဲနိုင်သည်",
         themeActive = "အသုံးပြုနေသည်",
@@ -220,6 +222,7 @@ fun upgradeStringsFor(language: AppLanguage): UpgradeStrings = when (language) {
         tabTheme = "Theme",
         tabUpdates = "Updates",
         tabPrivacy = "Language",
+        tabAbout = "About",
         themeTitle = "App Themes",
         themeSubtitle = "Switch color style instantly across the app",
         themeActive = "Active",
@@ -306,7 +309,7 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
     val base = upgradeStringsFor(AppLanguage.ENGLISH)
     return when (language) {
         AppLanguage.THAI -> base.copy(
-            tabSchedule = "เวลา", tabVoice = "เสียง", tabTheme = "ธีม", tabUpdates = "อัปเดต", tabPrivacy = "ภาษา",
+            tabSchedule = "เวลา", tabVoice = "เสียง", tabTheme = "ธีม", tabUpdates = "อัปเดต", tabPrivacy = "ภาษา", tabAbout = "เกี่ยวกับ",
             themeTitle = "ธีมแอป", themeSoftIndigo = "ครามอ่อน", themeLightGray = "ขาวเทา", themeDarkGraphite = "เทาเข้ม",
             themeWarmOlive = "มะกอกครีม", themeCalmTeal = "เขียวน้ำทะเล",
             voiceSectionTitle = "เสียงแจ้งเตือน", voiceEnableTitle = "อ่านแจ้งเตือนเมื่อถึงเวลาทานยา",
@@ -324,7 +327,7 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             aboutDisclaimerBody = "แอปนี้เป็นเพียงเครื่องมือช่วยเตือนเวลาเท่านั้น ไม่สามารถใช้แทนคำแนะนำ การวินิจฉัย หรือการรักษาจากแพทย์ได้"
         )
         AppLanguage.CHINESE -> base.copy(
-            tabSchedule = "时间", tabVoice = "语音", tabTheme = "主题", tabUpdates = "更新", tabPrivacy = "语言",
+            tabSchedule = "时间", tabVoice = "语音", tabTheme = "主题", tabUpdates = "更新", tabPrivacy = "语言", tabAbout = "关于",
             themeTitle = "应用主题", themeSoftIndigo = "柔靛蓝", themeLightGray = "浅灰", themeDarkGraphite = "深灰",
             themeWarmOlive = "暖橄榄", themeCalmTeal = "宁静青",
             voiceSectionTitle = "语音提醒", voiceEnableTitle = "到点语音播报提醒",
@@ -342,7 +345,7 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             aboutDisclaimerBody = "本应用仅作服药时间提醒用途，不能替代医生或医疗专业人员的建议、诊断或治疗。"
         )
         AppLanguage.JAPANESE -> base.copy(
-            tabSchedule = "時間", tabVoice = "音声", tabTheme = "テーマ", tabUpdates = "更新", tabPrivacy = "言語",
+            tabSchedule = "時間", tabVoice = "音声", tabTheme = "テーマ", tabUpdates = "更新", tabPrivacy = "言語", tabAbout = "情報",
             themeTitle = "テーマ", themeSoftIndigo = "インディゴ", themeLightGray = "ライトグレー", themeDarkGraphite = "ダークグレー",
             themeWarmOlive = "オリーブ", themeCalmTeal = "ティール",
             voiceSectionTitle = "音声リマインダー", voiceEnableTitle = "服薬時刻に音声で通知",
@@ -360,7 +363,7 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             aboutDisclaimerBody = "本アプリは服薬スケジュール管理の補助ツールであり、医師の診断・助言・治療に代わるものではありません。"
         )
         AppLanguage.KOREAN -> base.copy(
-            tabSchedule = "시간", tabVoice = "음성", tabTheme = "테마", tabUpdates = "업데이트", tabPrivacy = "언어",
+            tabSchedule = "시간", tabVoice = "음성", tabTheme = "테마", tabUpdates = "업데이트", tabPrivacy = "언어", tabAbout = "정보",
             themeTitle = "앱 테마", themeSoftIndigo = "인디고", themeLightGray = "라이트 그레이", themeDarkGraphite = "다크 그레이",
             themeWarmOlive = "올리브 크림", themeCalmTeal = "틸",
             voiceSectionTitle = "음성 알림", voiceEnableTitle = "복용 시간에 음성으로 안내",
@@ -378,7 +381,7 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             aboutDisclaimerBody = "이 앱은 복용 일정 알림용 보조 도구이며 의사나 의료 전문가의 진단, 조언 또는 치료를 대체하지 않습니다."
         )
         AppLanguage.HINDI -> base.copy(
-            tabSchedule = "समय", tabVoice = "आवाज़", tabTheme = "थीम", tabUpdates = "अपडेट", tabPrivacy = "भाषा",
+            tabSchedule = "समय", tabVoice = "आवाज़", tabTheme = "थीम", tabUpdates = "अपडेट", tabPrivacy = "भाषा", tabAbout = "जानकारी",
             themeTitle = "ऐप थीम", themeSoftIndigo = "इंडिगो", themeLightGray = "हल्का ग्रे", themeDarkGraphite = "गहरा ग्रे",
             themeWarmOlive = "ऑलिव", themeCalmTeal = "टीएल",
             voiceSectionTitle = "वॉयस रिमाइंडर", voiceEnableTitle = "दवा के समय बोलकर याद दिलाएँ",
@@ -396,7 +399,7 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             aboutDisclaimerBody = "यह ऐप केवल समय याद दिलाने के लिए है और डॉक्टर की सलाह, निदान या उपचार का विकल्प नहीं है।"
         )
         AppLanguage.FRENCH -> base.copy(
-            tabSchedule = "Horaire", tabVoice = "Voix", tabTheme = "Thème", tabUpdates = "Mises à jour", tabPrivacy = "Langue",
+            tabSchedule = "Horaire", tabVoice = "Voix", tabTheme = "Thème", tabUpdates = "Mises à jour", tabPrivacy = "Langue", tabAbout = "Infos",
             themeTitle = "Thèmes", themeSoftIndigo = "Indigo", themeLightGray = "Gris clair", themeDarkGraphite = "Graphite",
             themeWarmOlive = "Olive", themeCalmTeal = "Sarcelle",
             voiceSectionTitle = "Rappel vocal", voiceEnableTitle = "Annoncer l'heure à voix haute",
@@ -414,7 +417,7 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             aboutDisclaimerBody = "Cette application est uniquement un outil de rappel et ne remplace pas l'avis, le diagnostic ou le traitement d'un médecin."
         )
         AppLanguage.SPANISH -> base.copy(
-            tabSchedule = "Horario", tabVoice = "Voz", tabTheme = "Tema", tabUpdates = "Actualiz.", tabPrivacy = "Idioma",
+            tabSchedule = "Horario", tabVoice = "Voz", tabTheme = "Tema", tabUpdates = "Actualiz.", tabPrivacy = "Idioma", tabAbout = "Info",
             themeTitle = "Temas", themeSoftIndigo = "Índigo", themeLightGray = "Gris claro", themeDarkGraphite = "Grafito",
             themeWarmOlive = "Oliva", themeCalmTeal = "Verde azulado",
             voiceSectionTitle = "Recordatorio por voz", voiceEnableTitle = "Anunciar la dosis en voz alta",
@@ -432,7 +435,7 @@ private fun upgradeFallbackStrings(language: AppLanguage): UpgradeStrings {
             aboutDisclaimerBody = "Esta aplicación es solo una ayuda de programación y no reemplaza el consejo, diagnóstico ni tratamiento de un médico."
         )
         AppLanguage.MALAY -> base.copy(
-            tabSchedule = "Jadual", tabVoice = "Suara", tabTheme = "Tema", tabUpdates = "Kemaskini", tabPrivacy = "Bahasa",
+            tabSchedule = "Jadual", tabVoice = "Suara", tabTheme = "Tema", tabUpdates = "Kemaskini", tabPrivacy = "Bahasa", tabAbout = "Tentang",
             themeTitle = "Tema aplikasi", themeSoftIndigo = "Indigo", themeLightGray = "Kelabu cerah", themeDarkGraphite = "Gelap",
             themeWarmOlive = "Zaitun", themeCalmTeal = "Teal",
             voiceSectionTitle = "Peringatan suara", voiceEnableTitle = "Umumkan masa ubat dengan suara",

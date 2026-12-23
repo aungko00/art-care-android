@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,28 +54,22 @@ fun LanguageDropdownButton(
     )
 
     Box(modifier = modifier) {
-        Surface(
+        val isDark = isArtDarkTheme()
+        val inkColor = if (isDark) Color(0xFFF0F3F8) else Color(0xFF1A2029)
+
+        Soft3DPillSurface(
             modifier = Modifier
                 .hoverScaleAndCursor(hoverState)
-                .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .clickable(
-                    interactionSource = hoverState.interactionSource,
-                    indication = androidx.compose.material3.ripple(),
-                    onClick = { expanded = true }
-                )
-                .testTag("language_dropdown_button"),
-            shape = RoundedCornerShape(22.dp),
-            color = if (hoverState.isHovered) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            },
-            border = hoverState.animatedBorder(),
-            shadowElevation = hoverState.elevation
+                .heightIn(min = 48.dp),
+            shape = RoundedCornerShape(50),
+            elevation = if (hoverState.isHovered) 8.dp else 6.dp,
+            borderWidth = 1.5.dp,
+            onClick = { expanded = true },
+            rippleColor = inkColor,
+            testTag = "language_dropdown_button"
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -87,13 +82,13 @@ fun LanguageDropdownButton(
                 Text(
                     text = if (expandedLabel) selectedLanguage.nativeName else selectedLanguage.shortLabel,
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.SemiBold
+                    color = inkColor,
+                    fontWeight = FontWeight.Bold
                 )
                 Icon(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = inkColor.copy(alpha = 0.72f),
                     modifier = Modifier.size(18.dp)
                 )
             }

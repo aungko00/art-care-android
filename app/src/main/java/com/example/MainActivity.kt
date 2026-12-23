@@ -13,6 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -125,7 +126,8 @@ class MainActivity : ComponentActivity() {
 
             ArtCareTheme(
                 themeMode = state.settings.themeMode,
-                isMyanmar = state.settings.language == AppLanguage.MYANMAR
+                isMyanmar = state.settings.language == AppLanguage.MYANMAR,
+                language = state.settings.language
             ) {
                 CompositionLocalProvider(LocalAppStrings provides strings) {
                     ArtCareAppShell(
@@ -413,7 +415,7 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
                                 animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
                                 targetOffsetX = { fullWidth -> if (movingForward) -fullWidth / 3 else fullWidth / 3 }
                             ) + fadeOut(animationSpec = tween(durationMillis = 180))
-                            enter togetherWith exit
+                            (enter togetherWith exit) using androidx.compose.animation.SizeTransform(clip = false)
                         },
                         label = "tab_content"
                     ) { tab ->

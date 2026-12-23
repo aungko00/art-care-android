@@ -87,6 +87,8 @@ import com.example.ui.ArtCareUiState
 import com.example.ui.components.ArtPrimaryButton
 import com.example.ui.components.ConfirmDoseDialog
 import com.example.ui.components.DoseTimePickerDialog
+import com.example.ui.components.Soft3DPillSurface
+import com.example.ui.components.isArtDarkTheme
 import com.example.ui.theme.statusColors
 import kotlinx.coroutines.delay
 import java.util.Calendar
@@ -123,8 +125,8 @@ fun TodayScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Compact Greeting + Pulsing Readiness Status Banner
             item {
@@ -164,6 +166,7 @@ fun TodayScreen(
                             shape = RoundedCornerShape(22.dp),
                             color = status.takenBg,
                             border = BorderStroke(1.dp, status.takenBorder),
+                            shadowElevation = 4.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("alerts_active_pill")
@@ -228,7 +231,7 @@ fun TodayScreen(
                         shape = RoundedCornerShape(28.dp),
                         color = status.pendingBg,
                         border = BorderStroke(1.dp, status.pendingBorder.copy(alpha = 0.7f)),
-                        shadowElevation = 3.dp,
+                        shadowElevation = 6.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -573,36 +576,41 @@ private fun HeroDoseCard(
                                 }
                             }
 
-                            // Solid deep Theme Undo button
-                            Surface(
-                                shape = RoundedCornerShape(22.dp),
-                                color = status.heroDeepPending,
-                                shadowElevation = 2.dp,
+                            // Soft-3D Embossed Pearl Undo button
+                            val undoAccent = if (isDarkTheme) Color(0xFFE6ECF5) else status.heroDeepPending
+                            Soft3DPillSurface(
+                                shape = RoundedCornerShape(50),
+                                elevation = 6.dp,
+                                borderWidth = 1.5.dp,
+                                tint = undoAccent,
+                                tintStrength = if (isDarkTheme) 0.06f else 0.03f,
+                                borderAccent = undoAccent,
+                                borderAccentStrength = if (isDarkTheme) 0.16f else 0.14f,
+                                onClick = onUndoToday,
+                                rippleColor = undoAccent,
+                                testTag = "undo_today_button",
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
-                                    .clip(RoundedCornerShape(22.dp))
-                                    .clickable(onClick = onUndoToday)
-                                    .testTag("undo_today_button")
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                                        .padding(horizontal = 10.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Replay,
                                         contentDescription = null,
-                                        tint = status.heroDeepPendingOn,
+                                        tint = undoAccent,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     AutoFitSingleLineText(
                                         text = strings.undoDoseButton,
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = status.heroDeepPendingOn,
+                                        color = undoAccent,
                                         fontWeight = FontWeight.Bold,
                                         maxFontSize = 13.sp,
                                         minFontSize = 8.sp
@@ -677,36 +685,41 @@ private fun HeroDoseCard(
                                 }
                             }
 
-                            // Deep Theme Confirm Dose Taken button
-                            Surface(
-                                shape = RoundedCornerShape(22.dp),
-                                color = status.heroDeepPending,
-                                shadowElevation = 2.dp,
+                            // Soft-3D Embossed Pearl Confirm Dose Taken button
+                            val confirmAccent = if (isDarkTheme) Color(0xFF4BE0A8) else status.heroDeepPending
+                            Soft3DPillSurface(
+                                shape = RoundedCornerShape(50),
+                                elevation = 6.dp,
+                                borderWidth = 1.6.dp,
+                                tint = confirmAccent,
+                                tintStrength = if (isDarkTheme) 0.08f else 0.04f,
+                                borderAccent = confirmAccent,
+                                borderAccentStrength = if (isDarkTheme) 0.22f else 0.16f,
+                                onClick = onConfirmTaken,
+                                rippleColor = confirmAccent,
+                                testTag = "confirm_dose_button",
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
-                                    .clip(RoundedCornerShape(22.dp))
-                                    .clickable(onClick = onConfirmTaken)
-                                    .testTag("confirm_dose_button")
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                                        .padding(horizontal = 10.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.CheckCircle,
                                         contentDescription = null,
-                                        tint = status.heroDeepPendingOn,
+                                        tint = confirmAccent,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     AutoFitSingleLineText(
                                         text = strings.confirmDoseButton,
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = status.heroDeepPendingOn,
+                                        color = confirmAccent,
                                         fontWeight = FontWeight.Bold,
                                         maxFontSize = 13.sp,
                                         minFontSize = 8.sp
@@ -883,7 +896,7 @@ private fun StatTileCard(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 4.dp
+        shadowElevation = 6.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -938,7 +951,7 @@ private fun SevenDayStripCard(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 4.dp,
+        shadowElevation = 6.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -956,24 +969,34 @@ private fun SevenDayStripCard(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                TextButton(
+                val calLinkInk = if (isArtDarkTheme()) Color(0xFFF0F3F8) else MaterialTheme.colorScheme.primary
+                Soft3DPillSurface(
+                    shape = RoundedCornerShape(50),
+                    elevation = 4.dp,
+                    borderWidth = 1.4.dp,
                     onClick = onOpenCalendar,
-                    shape = RoundedCornerShape(22.dp),
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("open_calendar_link")
+                    rippleColor = calLinkInk,
+                    testTag = "open_calendar_link",
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text(
-                        text = strings.viewCalendarLink,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = strings.viewCalendarLink,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = calLinkInk,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = calLinkInk,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
 
@@ -1048,7 +1071,7 @@ private fun PermissionBannerCard(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 4.dp,
+        shadowElevation = 6.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

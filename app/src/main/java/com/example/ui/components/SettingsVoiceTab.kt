@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,7 +91,7 @@ fun SettingsToneTabContent(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shadowElevation = 4.dp,
+            shadowElevation = 6.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -185,7 +186,7 @@ fun SettingsToneTabContent(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shadowElevation = 4.dp,
+            shadowElevation = 6.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -226,29 +227,40 @@ fun SettingsToneTabContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 2.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ToneCategory.entries.forEach { category ->
                         val active = category == selectedFilter
+                        val isDark = isArtDarkTheme()
                         val label = when (category) {
                             ToneCategory.ALL -> upgradeStrings.voiceFilterAll
                             ToneCategory.NOTIFICATION -> upgradeStrings.toneFilterNotification
                             ToneCategory.ALARM -> upgradeStrings.toneFilterAlarm
                         }
-                        Surface(
-                            shape = RoundedCornerShape(22.dp),
-                            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(22.dp))
-                                .clickable { selectedFilter = category }
-                                .testTag("tone_filter_${category.name.lowercase()}")
+                        val fg = if (active) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            if (isDark) Color(0xFFD6DCE6) else Color(0xFF28303D)
+                        }
+                        Soft3DPillSurface(
+                            shape = RoundedCornerShape(50),
+                            elevation = if (active) 5.dp else 3.dp,
+                            borderWidth = if (active) 1.7.dp else 1.3.dp,
+                            tint = if (active) MaterialTheme.colorScheme.primary else null,
+                            tintStrength = if (active) (if (isDark) 0.14f else 0.06f) else 0f,
+                            borderAccent = if (active) MaterialTheme.colorScheme.primary else null,
+                            borderAccentStrength = if (active) 0.45f else 0f,
+                            onClick = { selectedFilter = category },
+                            rippleColor = fg,
+                            testTag = "tone_filter_${category.name.lowercase()}",
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                                modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp)
                             ) {
                                 Icon(
                                     imageVector = when (category) {
@@ -257,14 +269,14 @@ fun SettingsToneTabContent(
                                         ToneCategory.ALARM -> Icons.Rounded.Alarm
                                     },
                                     contentDescription = null,
-                                    tint = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                    tint = fg,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
-                                    color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                    color = fg
                                 )
                             }
                         }
@@ -330,6 +342,7 @@ private fun ToneRowCard(
         } else {
             null
         },
+        shadowElevation = 3.dp,
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
@@ -415,27 +428,19 @@ private fun ToneRowCard(
                 }
             }
 
-            IconButton(
+            Soft3DCircleIconButton(
+                icon = if (isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                contentDescription = playDesc,
                 onClick = onPlayClick,
-                modifier = Modifier.testTag("tone_play_${tone.title.take(12)}")
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                        contentDescription = playDesc,
-                        tint = if (isPlaying) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-            }
+                visualSize = 38.dp,
+                iconSize = 20.dp,
+                iconTint = if (isPlaying) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                tint = if (isPlaying) MaterialTheme.colorScheme.error else if (isSelected) MaterialTheme.colorScheme.primary else null,
+                tintStrength = if (isPlaying) 0.08f else if (isSelected) 0.05f else 0f,
+                borderAccent = if (isPlaying) MaterialTheme.colorScheme.error else if (isSelected) MaterialTheme.colorScheme.primary else null,
+                borderAccentStrength = if (isPlaying) 0.35f else if (isSelected) 0.25f else 0f,
+                testTag = "tone_play_${tone.title.take(12)}"
+            )
         }
     }
 }

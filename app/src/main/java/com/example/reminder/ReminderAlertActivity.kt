@@ -118,7 +118,8 @@ class ReminderAlertActivity : ComponentActivity() {
 
             ArtCareTheme(
                 themeMode = settings.themeMode,
-                isMyanmar = settings.language == AppLanguage.MYANMAR
+                isMyanmar = settings.language == AppLanguage.MYANMAR,
+                language = settings.language
             ) {
                 CompositionLocalProvider(LocalAppStrings provides strings) {
                     ReminderAlertContent(

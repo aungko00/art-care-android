@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -103,7 +102,7 @@ fun SettingsUpdatesTabContent(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shadowElevation = 4.dp,
+            shadowElevation = 6.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -179,7 +178,7 @@ fun SettingsUpdatesTabContent(
                 shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                shadowElevation = 2.dp,
+                shadowElevation = 6.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -202,14 +201,11 @@ fun SettingsUpdatesTabContent(
                 }
             }
         }
-
-        // About ART Care Card (purpose, core features, and medical disclaimer — no developer credit)
-        AboutAppCard(upgradeStrings = upgradeStrings)
     }
 }
 
 @Composable
-private fun AboutAppCard(upgradeStrings: UpgradeStrings) {
+fun AboutAppCard(upgradeStrings: UpgradeStrings) {
     val status = MaterialTheme.statusColors
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -236,7 +232,7 @@ private fun AboutAppCard(upgradeStrings: UpgradeStrings) {
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shadowElevation = 4.dp,
+            shadowElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("about_app_card")
@@ -274,12 +270,7 @@ private fun AboutAppCard(upgradeStrings: UpgradeStrings) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                HorizontalDivider(
-                    thickness = 1.25.dp,
-                    color = MaterialTheme.colorScheme.outline
-                )
-
-                // 3 core feature rows
+                // 3 core feature rows inside neutral floating inset pill cards (no harsh straight divider line)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AboutFeatureRow(
                         icon = Icons.Rounded.NotificationsActive,
@@ -340,33 +331,37 @@ private fun AboutFeatureRow(
     icon: ImageVector,
     text: String
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Box(
+    SettingsInsetRowCard(shape = RoundedCornerShape(18.dp)) {
+        Row(
             modifier = Modifier
-                .size(28.dp)
-                .clip(androidx.compose.foundation.shape.CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(15.dp)
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(15.dp)
+                )
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(top = 2.dp)
             )
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .weight(1f)
-                .padding(top = 2.dp)
-        )
     }
 }
 
@@ -385,7 +380,7 @@ private fun ReleaseHistoryAccordionCard(
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 2.dp,
+        shadowElevation = 4.dp,
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))

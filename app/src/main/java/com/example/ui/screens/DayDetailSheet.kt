@@ -46,7 +46,9 @@ import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
 import com.example.ui.components.ArtPrimaryButton
 import com.example.ui.components.ArtSecondaryButton
+import com.example.ui.components.Soft3DPillSurface
 import com.example.ui.components.hoverScaleAndCursor
+import com.example.ui.components.isArtDarkTheme
 import com.example.ui.components.rememberHoverPressState
 import com.example.ui.theme.statusColors
 
@@ -185,25 +187,41 @@ fun DayDetailSheet(
                 )
 
                 if (existingRecord != null) {
-                    TextButton(
+                    val delInk = MaterialTheme.colorScheme.error
+                    Soft3DPillSurface(
+                        shape = RoundedCornerShape(50),
+                        elevation = 4.dp,
+                        borderWidth = 1.4.dp,
+                        tint = delInk,
+                        tintStrength = 0.045f,
+                        borderAccent = delInk,
+                        borderAccentStrength = 0.22f,
                         onClick = onDelete,
-                        shape = RoundedCornerShape(22.dp),
+                        rippleColor = delInk,
+                        testTag = "sheet_delete_button",
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .testTag("sheet_delete_button")
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.DeleteOutline,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = strings.dayDetailClear,
-                            color = MaterialTheme.colorScheme.error
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = null,
+                                tint = delInk,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = strings.dayDetailClear,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = delInk
+                            )
+                        }
                     }
                 }
             }
@@ -223,42 +241,46 @@ private fun StatusChoiceCard(
     testTag: String,
     modifier: Modifier = Modifier
 ) {
-    val hover = rememberHoverPressState(hoverScale = 1.03f, pressScale = 0.96f)
-    Surface(
+    val isDark = isArtDarkTheme()
+    val hover = rememberHoverPressState(hoverScale = 1.02f, pressScale = 0.97f)
+    val fgColor = if (selected) {
+        if (isDark && activeBorder.luminance() < 0.35f) Color.White else activeBorder
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Soft3DPillSurface(
         modifier = modifier
-            .heightIn(min = 56.dp)
-            .hoverScaleAndCursor(hover)
-            .clip(RoundedCornerShape(22.dp))
-            .clickable(
-                interactionSource = hover.interactionSource,
-                indication = androidx.compose.material3.ripple(),
-                onClick = onClick
-            )
-            .testTag(testTag),
-        shape = RoundedCornerShape(22.dp),
-        color = if (selected) activeBg else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-        border = BorderStroke(
-            width = if (selected) 2.dp else 1.dp,
-            color = if (selected) activeBorder else MaterialTheme.colorScheme.outlineVariant
-        )
+            .heightIn(min = 54.dp)
+            .hoverScaleAndCursor(hover),
+        shape = RoundedCornerShape(50),
+        elevation = if (selected) 6.dp else 3.dp,
+        borderWidth = if (selected) 1.9.dp else 1.3.dp,
+        tint = if (selected) activeBorder else null,
+        tintStrength = if (selected) (if (isDark) 0.12f else 0.06f) else 0f,
+        borderAccent = if (selected) activeBorder else null,
+        borderAccentStrength = if (selected) 0.65f else 0f,
+        onClick = onClick,
+        rippleColor = fgColor,
+        testTag = testTag
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (selected) activeFg else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = fgColor,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(7.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (selected) activeFg else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                color = fgColor,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold
             )
         }
     }

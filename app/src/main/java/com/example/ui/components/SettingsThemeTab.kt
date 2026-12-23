@@ -43,7 +43,7 @@ fun SettingsThemeTabContent(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 4.dp,
+        shadowElevation = 6.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -105,6 +105,7 @@ private fun ThemeSwatchCard(
             width = if (isSelected) 2.dp else 1.dp,
             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
         ),
+        shadowElevation = if (isSelected) 4.dp else 3.dp,
         modifier = modifier
             .hoverScaleAndCursor(hover)
             .clip(RoundedCornerShape(22.dp))

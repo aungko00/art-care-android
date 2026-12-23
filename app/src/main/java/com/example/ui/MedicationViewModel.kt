@@ -47,7 +47,7 @@ enum class SettingsSubTab {
     VOICE,
     THEME,
     UPDATES,
-    PRIVACY
+    ABOUT
 }
 
 data class MonthStats(

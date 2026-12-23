@@ -225,48 +225,55 @@ fun ConfirmDoseDialogCard(
                 )
             }
 
-            // Stacked or side-by-side Floating Pill buttons (22.dp corners, min 48.dp touch target)
+            // Soft-3D Embossed Pearl Pill buttons matching Screenshot 1
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Primary Yes Pill
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = status.takenFg,
-                    contentColor = onTakenSolid,
-                    shadowElevation = 2.dp,
+                val isDark = isArtDarkTheme()
+                val yesAccent = if (isDark && status.takenFg.luminance() < 0.35f) {
+                    Color(0xFF4BE0A8)
+                } else {
+                    status.takenFg
+                }
+                val noInk = if (isDark) Color(0xFFF0F3F8) else Color(0xFF1A2029)
+
+                // Primary Yes Pearl Pill
+                Soft3DPillSurface(
+                    shape = RoundedCornerShape(50),
+                    elevation = 6.dp,
+                    borderWidth = 1.6.dp,
+                    tint = yesAccent,
+                    tintStrength = if (isDark) 0.09f else 0.05f,
+                    borderAccent = yesAccent,
+                    borderAccentStrength = if (isDark) 0.28f else 0.18f,
+                    onClick = onConfirmYes,
+                    rippleColor = yesAccent,
+                    testTag = "confirm_dialog_yes_button",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 50.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .clickable(
-                            indication = ripple(color = onTakenSolid),
-                            interactionSource = null,
-                            onClick = onConfirmYes
-                        )
-                        .testTag("confirm_dialog_yes_button")
+                        .heightIn(min = 52.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(horizontal = 18.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = onTakenSolid,
-                            modifier = Modifier.size(19.dp)
+                            tint = yesAccent,
+                            modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = copy.yesLabel,
                             style = MaterialTheme.typography.labelLarge,
-                            color = onTakenSolid,
+                            color = yesAccent,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -274,42 +281,37 @@ fun ConfirmDoseDialogCard(
                     }
                 }
 
-                // Secondary Not Yet Pill
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                // Secondary Not Yet Pearl Pill
+                Soft3DPillSurface(
+                    shape = RoundedCornerShape(50),
+                    elevation = 6.dp,
+                    borderWidth = 1.5.dp,
+                    onClick = onDismissNo,
+                    rippleColor = noInk,
+                    testTag = "confirm_dialog_cancel_button",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .clickable(
-                            indication = ripple(color = MaterialTheme.colorScheme.onSurface),
-                            interactionSource = null,
-                            onClick = onDismissNo
-                        )
-                        .testTag("confirm_dialog_cancel_button")
+                        .heightIn(min = 50.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 11.dp),
+                            .padding(horizontal = 18.dp, vertical = 11.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
+                            tint = noInk,
+                            modifier = Modifier.size(19.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(7.dp))
                         Text(
                             text = copy.noLabel,
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.SemiBold,
+                            color = noInk,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
