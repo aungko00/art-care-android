@@ -116,8 +116,9 @@ fun DayDetailSheet(
 
             if (isFuture) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -169,7 +170,7 @@ fun DayDetailSheet(
                     placeholder = { Text(strings.dayDetailNoteHint) },
                     singleLine = false,
                     maxLines = 3,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(22.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("sheet_note_input")
@@ -186,6 +187,7 @@ fun DayDetailSheet(
                 if (existingRecord != null) {
                     TextButton(
                         onClick = onDelete,
+                        shape = RoundedCornerShape(22.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -226,14 +228,14 @@ private fun StatusChoiceCard(
         modifier = modifier
             .heightIn(min = 56.dp)
             .hoverScaleAndCursor(hover)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(22.dp))
             .clickable(
                 interactionSource = hover.interactionSource,
                 indication = androidx.compose.material3.ripple(),
                 onClick = onClick
             )
             .testTag(testTag),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(22.dp),
         color = if (selected) activeBg else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
         border = BorderStroke(
             width = if (selected) 2.dp else 1.dp,

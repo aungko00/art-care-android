@@ -54,6 +54,16 @@
             android:theme="@style/Theme.MyApplication"
             android:turnScreenOn="true" />
 
+        <!-- Centered translucent confirmation dialog opened from notification Confirm button -->
+        <activity
+            android:name=".reminder.ConfirmDoseActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:theme="@style/Theme.ArtCare.TranslucentDialog"
+            android:turnScreenOn="true" />
+
         <!-- Fires daily and snoozed persistent ART medication notifications -->
         <receiver
             android:name=".reminder.ReminderReceiver"

@@ -32,23 +32,31 @@ class ReminderReceiver : BroadcastReceiver() {
                 val settings = app.settingsRepository.getCurrentSettings()
                 if (!settings.isReminderEnabled && !isSnoozed) return@launch
 
+                val todayKey = DateKey.today().key
+
                 // Always keep tomorrow's daily alarm chained even when app is closed
                 if (!isSnoozed && settings.isReminderEnabled) {
+                    app.settingsRepository.setSnoozeUsedDate("")
                     AlarmScheduler.scheduleDailyReminder(
                         context,
                         settings.reminderHour,
                         settings.reminderMinute,
                         forceTomorrow = true
                     )
+                } else if (isSnoozed) {
+                    // Defensively lock out any further snooze for today
+                    app.settingsRepository.setSnoozeUsedDate(todayKey)
                 }
 
-                val todayRecord = app.doseRepository.getRecord(DateKey.today().key)
+                val todayRecord = app.doseRepository.getRecord(todayKey)
                 if (todayRecord?.parsedStatus != DoseStatus.TAKEN) {
+                    val snoozeAllowed = !isSnoozed
                     NotificationHelper.showPersistentReminder(
                         context = context,
                         settings = settings,
                         isTest = false,
-                        isRepost = false
+                        isRepost = false,
+                        snoozeAllowed = snoozeAllowed
                     )
                     ReminderAlertController.startAlert(context, settings)
                 }

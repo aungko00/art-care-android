@@ -15,6 +15,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,11 +65,14 @@ import androidx.lifecycle.lifecycleScope
 import com.example.ArtCareApplication
 import com.example.data.DateKey
 import com.example.data.UserSettings
+import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
 import com.example.i18n.localizeDigits
 import com.example.i18n.stringsFor
 import com.example.ui.components.ArtPrimaryButton
 import com.example.ui.components.ArtSecondaryButton
+import com.example.ui.components.ConfirmDoseDialog
+import com.example.ui.components.confirmDoseStringsFor
 import com.example.ui.theme.ArtCareTheme
 import com.example.ui.theme.statusColors
 import kotlinx.coroutines.Dispatchers
@@ -86,10 +90,12 @@ class ReminderAlertActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val isTest = intent.getBooleanExtra(NotificationHelper.EXTRA_IS_TEST, false)
+        val fromSnooze = intent.getBooleanExtra(NotificationHelper.EXTRA_SNOOZED, false)
         val app = application as ArtCareApplication
 
         setContent {
             var settingsState by remember { mutableStateOf<UserSettings?>(null) }
+            var showConfirmDialog by remember { mutableStateOf(false) }
             val alertActive by ReminderAlertController.isAlertActive.collectAsStateWithLifecycle()
 
             LaunchedEffect(Unit) {
@@ -108,16 +114,30 @@ class ReminderAlertActivity : ComponentActivity() {
 
             val settings = settingsState ?: return@setContent
             val strings = remember(settings.language) { stringsFor(settings.language) }
+            val snoozeAllowed = isTest || (!fromSnooze && settings.snoozeUsedDate != DateKey.today().key)
 
             ArtCareTheme(
-                themeMode = settings.themeMode
+                themeMode = settings.themeMode,
+                isMyanmar = settings.language == AppLanguage.MYANMAR
             ) {
                 CompositionLocalProvider(LocalAppStrings provides strings) {
                     ReminderAlertContent(
                         settings = settings,
-                        onConfirmTaken = { handleConfirmTaken(app, settings, isTest) },
+                        snoozeAllowed = snoozeAllowed,
+                        onConfirmTaken = { showConfirmDialog = true },
                         onSnooze = { handleSnooze(app, settings, isTest) }
                     )
+
+                    if (showConfirmDialog) {
+                        ConfirmDoseDialog(
+                            language = settings.language,
+                            onConfirmYes = {
+                                showConfirmDialog = false
+                                handleConfirmTaken(app, settings, isTest)
+                            },
+                            onDismissNo = { showConfirmDialog = false }
+                        )
+                    }
                 }
             }
         }
@@ -154,6 +174,7 @@ class ReminderAlertActivity : ComponentActivity() {
                 scheduledMinute = settings.reminderMinute,
                 confirmedAtMillis = System.currentTimeMillis()
             )
+            app.settingsRepository.setSnoozeUsedDate("")
             AlarmScheduler.cancelSnooze(this@ReminderAlertActivity)
             if (settings.isReminderEnabled) {
                 AlarmScheduler.scheduleDailyReminder(
@@ -168,20 +189,36 @@ class ReminderAlertActivity : ComponentActivity() {
     }
 
     private fun handleSnooze(app: ArtCareApplication, settings: UserSettings, isTest: Boolean) {
-        ReminderAlertController.stopAlert(this)
         if (isTest) {
+            ReminderAlertController.stopAlert(this)
             NotificationHelper.cancelReminder(this)
             finish()
             return
         }
         lifecycleScope.launch(Dispatchers.IO) {
-            AlarmScheduler.scheduleSnooze(this@ReminderAlertActivity, settings.snoozeMinutes)
+            val todayKey = DateKey.today().key
+            val current = app.settingsRepository.getCurrentSettings()
+            if (current.snoozeUsedDate == todayKey) {
+                // Already used once today: refuse snooze and keep alert ringing persistently
+                NotificationHelper.showPersistentReminder(
+                    context = this@ReminderAlertActivity,
+                    settings = current,
+                    isTest = false,
+                    isRepost = false,
+                    snoozeAllowed = false
+                )
+                return@launch
+            }
+            ReminderAlertController.stopAlert(this@ReminderAlertActivity)
+            app.settingsRepository.setSnoozeUsedDate(todayKey)
+            AlarmScheduler.scheduleSnooze(this@ReminderAlertActivity, current.snoozeMinutes)
             NotificationHelper.showPersistentReminder(
                 context = this@ReminderAlertActivity,
-                settings = settings,
+                settings = current,
                 isTest = false,
                 isRepost = true,
-                isSnoozedBanner = true
+                isSnoozedBanner = true,
+                snoozeAllowed = false
             )
             finish()
         }
@@ -191,12 +228,14 @@ class ReminderAlertActivity : ComponentActivity() {
 @Composable
 private fun ReminderAlertContent(
     settings: UserSettings,
+    snoozeAllowed: Boolean,
     onConfirmTaken: () -> Unit,
     onSnooze: () -> Unit
 ) {
     val strings = LocalAppStrings.current
     val status = MaterialTheme.statusColors
     val language = settings.language
+    val confirmCopy = remember(language) { confirmDoseStringsFor(language) }
     val formattedTime = DateKey.formatTime12(settings.reminderHour, settings.reminderMinute, language)
     val onTakenSolid = if (status.takenFg.luminance() > 0.45f) Color(0xFF062619) else Color.White
 
@@ -230,8 +269,8 @@ private fun ReminderAlertContent(
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 10.dp,
-            tonalElevation = 3.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 460.dp)
@@ -245,8 +284,9 @@ private fun ReminderAlertContent(
             ) {
                 // App badge
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Text(
                         text = strings.appTitle,
@@ -316,7 +356,7 @@ private fun ReminderAlertContent(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Prominent action buttons (squircle rounded 18.dp)
+                // Prominent action buttons matching Floating Pill nav bar (22.dp corners)
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -329,12 +369,32 @@ private fun ReminderAlertContent(
                         onClick = onConfirmTaken,
                         testTag = "alert_confirm_taken_button"
                     )
-                    ArtSecondaryButton(
-                        text = "${strings.notifActionSnooze} (${settings.snoozeMinutes.localizeDigits(language)} ${strings.settingsMinutesUnit})",
-                        icon = Icons.Rounded.Snooze,
-                        onClick = onSnooze,
-                        testTag = "alert_snooze_button"
-                    )
+                    if (snoozeAllowed) {
+                        ArtSecondaryButton(
+                            text = "${strings.notifActionSnooze} (${settings.snoozeMinutes.localizeDigits(language)} ${strings.settingsMinutesUnit})",
+                            icon = Icons.Rounded.Snooze,
+                            onClick = onSnooze,
+                            testTag = "alert_snooze_button"
+                        )
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(22.dp),
+                            color = status.pendingBg,
+                            border = BorderStroke(1.dp, status.pendingBorder.copy(alpha = 0.7f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("alert_snooze_locked_note")
+                        ) {
+                            Text(
+                                text = confirmCopy.snoozeExhaustedNote,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = status.pendingFg,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                            )
+                        }
+                    }
                 }
             }
         }

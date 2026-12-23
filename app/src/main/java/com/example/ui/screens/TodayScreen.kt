@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -66,7 +65,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -87,6 +85,7 @@ import com.example.i18n.extraStringsFor
 import com.example.i18n.localizeDigits
 import com.example.ui.ArtCareUiState
 import com.example.ui.components.ArtPrimaryButton
+import com.example.ui.components.ConfirmDoseDialog
 import com.example.ui.components.DoseTimePickerDialog
 import com.example.ui.theme.statusColors
 import kotlinx.coroutines.delay
@@ -110,6 +109,7 @@ fun TodayScreen(
     val extras = remember(language) { extraStringsFor(language) }
     val status = MaterialTheme.statusColors
     var showTimePicker by remember { mutableStateOf(false) }
+    var showConfirmDialog by remember { mutableStateOf(false) }
 
     val greeting = when (state.currentHour) {
         in 5..11 -> strings.greetingMorning
@@ -161,7 +161,7 @@ fun TodayScreen(
                             label = "readiness_alpha"
                         )
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(22.dp),
                             color = status.takenBg,
                             border = BorderStroke(1.dp, status.takenBorder),
                             modifier = Modifier
@@ -225,8 +225,10 @@ fun TodayScreen(
             if (!state.settings.isReminderEnabled) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(28.dp),
                         color = status.pendingBg,
+                        border = BorderStroke(1.dp, status.pendingBorder.copy(alpha = 0.7f)),
+                        shadowElevation = 3.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -251,12 +253,12 @@ fun TodayScreen(
                 }
             }
 
-            // Borderless Soft-Gradient Hero Dose Card (no boxy text frames!)
+            // Version 1.0.18 Two-Column Hero Dose Card with Solid Royal Indigo / Deep Emerald Clock Ring
             item {
                 HeroDoseCard(
                     state = state,
                     onEditTime = { showTimePicker = true },
-                    onConfirmTaken = onConfirmTaken,
+                    onConfirmTaken = { showConfirmDialog = true },
                     onUndoToday = onUndoToday
                 )
             }
@@ -309,6 +311,17 @@ fun TodayScreen(
             onDismiss = { showTimePicker = false }
         )
     }
+
+    if (showConfirmDialog) {
+        ConfirmDoseDialog(
+            language = language,
+            onConfirmYes = {
+                showConfirmDialog = false
+                onConfirmTaken()
+            },
+            onDismissNo = { showConfirmDialog = false }
+        )
+    }
 }
 
 @Composable
@@ -323,11 +336,6 @@ private fun HeroDoseCard(
     val extras = remember(language) { extraStringsFor(language) }
     val status = MaterialTheme.statusColors
     val isTaken = state.isTodayTaken
-    val formattedTime = DateKey.formatTime12(
-        state.settings.reminderHour,
-        state.settings.reminderMinute,
-        language
-    )
 
     // Live per-second countdown synced to the next scheduled dose time
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -388,10 +396,10 @@ private fun HeroDoseCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("today_hero_card"),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(28.dp),
         color = cardBg,
         border = BorderStroke(width = 1.6.dp, color = accentDeep),
-        shadowElevation = 2.dp
+        shadowElevation = 6.dp
     ) {
         Column(
             modifier = Modifier
@@ -414,7 +422,7 @@ private fun HeroDoseCard(
                     Box(
                         modifier = Modifier
                             .size(30.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(accentDeep.copy(alpha = if (isDarkTheme) 0.38f else 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -469,7 +477,7 @@ private fun HeroDoseCard(
                 }
             }
 
-            // Main two-column layout: Left circular time + progress ring, Right info + button stack
+            // Main two-column layout: Left circular time + solid progress ring, Right info + button stack
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -520,7 +528,7 @@ private fun HeroDoseCard(
                         ) {
                             // Deep Emerald confirmation card
                             Surface(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(22.dp),
                                 color = status.heroDeepTaken,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -565,14 +573,15 @@ private fun HeroDoseCard(
                                 }
                             }
 
-                            // Solid deep Royal Indigo / Theme Undo button
+                            // Solid deep Theme Undo button
                             Surface(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(22.dp),
                                 color = status.heroDeepPending,
+                                shadowElevation = 2.dp,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(RoundedCornerShape(22.dp))
                                     .clickable(onClick = onUndoToday)
                                     .testTag("undo_today_button")
                             ) {
@@ -606,9 +615,9 @@ private fun HeroDoseCard(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            // Deep Royal Indigo / Theme Pending info card with "Time Remaining" label
+                            // Deep Theme Pending info card with "Time Remaining" label
                             Surface(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(22.dp),
                                 color = status.heroDeepPending,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -639,7 +648,7 @@ private fun HeroDoseCard(
                                     }
                                     if (state.settings.isReminderEnabled) {
                                         Surface(
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = RoundedCornerShape(22.dp),
                                             color = Color.White.copy(alpha = 0.16f),
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -668,14 +677,15 @@ private fun HeroDoseCard(
                                 }
                             }
 
-                            // Deep Royal Indigo / Theme Confirm Dose Taken button
+                            // Deep Theme Confirm Dose Taken button
                             Surface(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(22.dp),
                                 color = status.heroDeepPending,
+                                shadowElevation = 2.dp,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(RoundedCornerShape(22.dp))
                                     .clickable(onClick = onConfirmTaken)
                                     .testTag("confirm_dose_button")
                             ) {
@@ -870,9 +880,10 @@ private fun StatTileCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -924,9 +935,10 @@ private fun SevenDayStripCard(
     val status = MaterialTheme.statusColors
 
     Surface(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -946,7 +958,7 @@ private fun SevenDayStripCard(
                 )
                 TextButton(
                     onClick = onOpenCalendar,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(22.dp),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("open_calendar_link")
@@ -1033,8 +1045,10 @@ private fun PermissionBannerCard(
     testTag: String
 ) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -1183,6 +1197,3 @@ private fun timeRemainingLabel(language: AppLanguage): String = when (language) 
     AppLanguage.MALAY -> "Masa berbaki"
     else -> "Time Remaining"
 }
-
-
-

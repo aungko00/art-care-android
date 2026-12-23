@@ -20,7 +20,7 @@ val SurfaceHigh = Color(0xFFE3E6EB)
 val InkPrimary = Color(0xFF0E1116)
 val InkSecondary = Color(0xFF343B46)
 val OutlineSoft = Color(0xFFD0D6DF)
-val OutlineStrong = Color(0xFFAAB3C0)
+val OutlineStrong = Color(0xFF8F9AA9)
 
 // Matching Graphite & Silver Dark Palette
 val DarkSilverPrimary = Color(0xFFE5EAF0)
@@ -33,7 +33,7 @@ val DarkSurfaceMuted = Color(0xFF22262D)
 val DarkSurfaceHigh = Color(0xFF2B3038)
 val DarkInkPrimary = Color(0xFFF5F7FA)
 val DarkInkSecondary = Color(0xFFC4CBD6)
-val DarkOutline = Color(0xFF3C434F)
+val DarkOutline = Color(0xFF566070)
 
 // Warm Olive & Cream Palette (editorial paper aesthetic)
 val OlivePrimary = Color(0xFF474C34)
@@ -71,7 +71,7 @@ val TealInkPrimary = Color(0xFF0C1D1B)
 val TealInkSecondary = Color(0xFF2B4341)
 val TealOutline = Color(0xFFC0D8D4)
 
-// Semantic adherence status colors tuned per theme
+// Semantic adherence status colors tuned per theme (zero gradients, solid Royal Indigo & Emerald rings)
 @Immutable
 data class StatusPalette(
     val takenFg: Color,

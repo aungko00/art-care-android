@@ -52,7 +52,7 @@ fun ArtPrimaryButton(
         hoverScale = 1.008f,
         pressScale = 0.98f
     )
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(22.dp)
     val effectiveBg = if (enabled) containerColor else MaterialTheme.colorScheme.surfaceVariant
     val effectiveFg = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -135,7 +135,7 @@ fun ArtSecondaryButton(
         hoverScale = 1.008f,
         pressScale = 0.98f
     )
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(22.dp)
     val effectiveBg = if (enabled) containerColor else MaterialTheme.colorScheme.surfaceVariant
     val effectiveFg = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant
     val effectiveBorder = if (enabled && borderColor != Color.Transparent) {

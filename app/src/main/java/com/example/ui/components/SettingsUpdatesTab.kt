@@ -100,9 +100,10 @@ fun SettingsUpdatesTabContent(
 
         // Main Version & Check Card (auto-check on launch is always enabled)
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 4.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -137,7 +138,7 @@ fun SettingsUpdatesTabContent(
         // Status pill
         if (!statusMessage.isNullOrBlank()) {
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = if (statusIsError) status.pendingBg else MaterialTheme.colorScheme.surface,
                 border = BorderStroke(
                     1.dp,
@@ -175,9 +176,10 @@ fun SettingsUpdatesTabContent(
 
         if (releaseHistory.isEmpty()) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 2.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -231,9 +233,10 @@ private fun AboutAppCard(upgradeStrings: UpgradeStrings) {
         }
 
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 4.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("about_app_card")
@@ -271,7 +274,10 @@ private fun AboutAppCard(upgradeStrings: UpgradeStrings) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                HorizontalDivider(
+                    thickness = 1.25.dp,
+                    color = MaterialTheme.colorScheme.outline
+                )
 
                 // 3 core feature rows
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -291,7 +297,7 @@ private fun AboutAppCard(upgradeStrings: UpgradeStrings) {
 
                 // Subtle medical disclaimer callout
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(22.dp),
                     color = status.pendingBg.copy(alpha = 0.72f),
                     border = BorderStroke(1.dp, status.pendingBorder.copy(alpha = 0.7f)),
                     modifier = Modifier.fillMaxWidth()
@@ -341,8 +347,8 @@ private fun AboutFeatureRow(
     ) {
         Box(
             modifier = Modifier
-                .size(26.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .size(28.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)),
             contentAlignment = Alignment.Center
         ) {
@@ -376,12 +382,13 @@ private fun ReleaseHistoryAccordionCard(
     var expanded by remember(release.tagName) { mutableStateOf(initiallyExpanded) }
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 2.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(22.dp))
             .clickable { expanded = !expanded }
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -403,7 +410,7 @@ private fun ReleaseHistoryAccordionCard(
                         )
                         if (isCurrent) {
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(22.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(

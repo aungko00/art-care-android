@@ -102,10 +102,10 @@ fun CalendarScreen(
             // Monthly adherence summary card
             item {
                 Surface(
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 1.dp,
+                    shadowElevation = 4.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -163,10 +163,10 @@ fun CalendarScreen(
             // Interactive Monthly Calendar Card
             item {
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 1.dp,
+                    shadowElevation = 4.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -210,6 +210,7 @@ fun CalendarScreen(
                                 if (!isCurrentMonth) {
                                     TextButton(
                                         onClick = onJumpToToday,
+                                        shape = RoundedCornerShape(22.dp),
                                         modifier = Modifier
                                             .heightIn(min = 48.dp)
                                             .testTag("calendar_jump_today")
@@ -319,9 +320,10 @@ fun CalendarScreen(
             // Helpful tip card
             item {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shadowElevation = 4.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -332,7 +334,7 @@ fun CalendarScreen(
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
@@ -397,14 +399,14 @@ private fun CalendarDayCell(
         modifier = modifier
             .aspectRatio(1.16f)
             .hoverScaleAndCursor(hover)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(
                 interactionSource = hover.interactionSource,
                 indication = androidx.compose.material3.ripple(),
                 onClick = onClick
             )
             .testTag("calendar_day_${dateKey.key}"),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         color = bgColor,
         border = borderStroke
     ) {
@@ -454,8 +456,9 @@ private fun MiniCountChip(
     bg: Color
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = bg
+        shape = RoundedCornerShape(22.dp),
+        color = bg,
+        border = BorderStroke(1.dp, fg.copy(alpha = 0.25f))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

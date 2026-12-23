@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,18 +57,18 @@ fun LanguageDropdownButton(
             modifier = Modifier
                 .hoverScaleAndCursor(hoverState)
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(22.dp))
                 .clickable(
                     interactionSource = hoverState.interactionSource,
                     indication = androidx.compose.material3.ripple(),
                     onClick = { expanded = true }
                 )
                 .testTag("language_dropdown_button"),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(22.dp),
             color = if (hoverState.isHovered) {
                 MaterialTheme.colorScheme.primaryContainer
             } else {
-                MaterialTheme.colorScheme.surface
+                MaterialTheme.colorScheme.surfaceContainerLow
             },
             border = hoverState.animatedBorder(),
             shadowElevation = hoverState.elevation
@@ -101,9 +102,11 @@ fun LanguageDropdownButton(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.surface)
-                .testTag("language_dropdown_menu")
+            shape = RoundedCornerShape(24.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 6.dp,
+            modifier = Modifier.testTag("language_dropdown_menu")
         ) {
             AppLanguage.entries.forEach { lang ->
                 val isSelected = lang == selectedLanguage
@@ -116,7 +119,7 @@ fun LanguageDropdownButton(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(22.dp),
                                     color = if (isSelected) {
                                         MaterialTheme.colorScheme.primaryContainer
                                     } else {

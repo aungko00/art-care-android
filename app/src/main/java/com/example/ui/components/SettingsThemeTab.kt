@@ -40,9 +40,10 @@ fun SettingsThemeTabContent(
     val modes = AppThemeMode.entries
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -98,7 +99,7 @@ private fun ThemeSwatchCard(
 ) {
     val hover = rememberHoverPressState(hoverScale = 1.02f, pressScale = 0.97f)
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(
             width = if (isSelected) 2.dp else 1.dp,
@@ -106,7 +107,7 @@ private fun ThemeSwatchCard(
         ),
         modifier = modifier
             .hoverScaleAndCursor(hover)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(22.dp))
             .clickable(
                 interactionSource = hover.interactionSource,
                 indication = androidx.compose.material3.ripple(),
@@ -123,7 +124,7 @@ private fun ThemeSwatchCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(mode.swatchCanvas)
                     .padding(7.dp)
             ) {

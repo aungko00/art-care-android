@@ -32,7 +32,8 @@ data class UserSettings(
     val selectedToneUri: String = "",
     val selectedToneTitle: String = "",
     val skippedVersionTag: String = "",
-    val cachedReleasesJson: String = ""
+    val cachedReleasesJson: String = "",
+    val snoozeUsedDate: String = ""
 ) {
     val voiceLanguage: AppLanguage
         get() = AppLanguage.fromCode(voiceLanguageCode)
@@ -57,6 +58,7 @@ class SettingsRepository(private val context: Context) {
         val SELECTED_TONE_TITLE = stringPreferencesKey("selected_tone_title")
         val SKIPPED_VERSION_TAG = stringPreferencesKey("skipped_version_tag")
         val CACHED_RELEASES_JSON = stringPreferencesKey("cached_releases_json")
+        val SNOOZE_USED_DATE = stringPreferencesKey("snooze_used_date")
     }
 
     val settingsFlow: Flow<UserSettings> = context.artCareDataStore.data.map { prefs ->
@@ -77,7 +79,8 @@ class SettingsRepository(private val context: Context) {
             selectedToneUri = prefs[Keys.SELECTED_TONE_URI] ?: "",
             selectedToneTitle = prefs[Keys.SELECTED_TONE_TITLE] ?: "",
             skippedVersionTag = prefs[Keys.SKIPPED_VERSION_TAG] ?: "",
-            cachedReleasesJson = prefs[Keys.CACHED_RELEASES_JSON] ?: ""
+            cachedReleasesJson = prefs[Keys.CACHED_RELEASES_JSON] ?: "",
+            snoozeUsedDate = prefs[Keys.SNOOZE_USED_DATE] ?: ""
         )
     }
 
@@ -167,6 +170,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setCachedReleasesJson(json: String) {
         context.artCareDataStore.edit { prefs ->
             prefs[Keys.CACHED_RELEASES_JSON] = json
+        }
+    }
+
+    suspend fun setSnoozeUsedDate(dateKey: String) {
+        context.artCareDataStore.edit { prefs ->
+            prefs[Keys.SNOOZE_USED_DATE] = dateKey
         }
     }
 }

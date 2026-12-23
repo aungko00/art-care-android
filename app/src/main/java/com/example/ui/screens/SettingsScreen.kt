@@ -68,6 +68,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.shape.CircleShape
 import com.example.data.DateKey
 import com.example.i18n.AppLanguage
 import com.example.i18n.LocalAppStrings
@@ -126,11 +129,12 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .widthIn(max = 640.dp)
         ) {
-            // Segmented 5-Icon Tab Bar styled after screenshot 2
+            // Segmented 5-Icon Tab Bar matched to Floating Pill bottom nav bar
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 4.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 4.dp)
@@ -209,7 +213,7 @@ fun SettingsScreen(
                                         onCheckedChange = onToggleReminder,
                                         testTag = "settings_enable_reminder_switch"
                                     )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                     SettingsClickableRow(
                                         icon = Icons.Rounded.Schedule,
                                         title = strings.settingsReminderTime,
@@ -221,7 +225,7 @@ fun SettingsScreen(
                                         onClick = { showTimePicker = true },
                                         testTag = "settings_time_row"
                                     )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                     SettingsClickableRow(
                                         icon = Icons.Rounded.Edit,
                                         title = strings.settingsMedicationName,
@@ -229,7 +233,7 @@ fun SettingsScreen(
                                         onClick = { showLabelDialog = true },
                                         testTag = "settings_label_row"
                                     )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                     SettingsToggleRow(
                                         icon = Icons.Rounded.VolumeUp,
                                         title = strings.settingsSound,
@@ -238,7 +242,7 @@ fun SettingsScreen(
                                         onCheckedChange = onToggleSound,
                                         testTag = "settings_sound_switch"
                                     )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                     SettingsToggleRow(
                                         icon = Icons.Rounded.Vibration,
                                         title = strings.settingsVibration,
@@ -248,7 +252,7 @@ fun SettingsScreen(
                                         locked = true,
                                         testTag = "settings_vibration_switch"
                                     )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                     Box(modifier = Modifier.fillMaxWidth()) {
                                         SettingsClickableRow(
                                             icon = Icons.Rounded.Snooze,
@@ -260,7 +264,11 @@ fun SettingsScreen(
                                         )
                                         DropdownMenu(
                                             expanded = showSnoozeMenu,
-                                            onDismissRequest = { showSnoozeMenu = false }
+                                            onDismissRequest = { showSnoozeMenu = false },
+                                            shape = RoundedCornerShape(24.dp),
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                            shadowElevation = 6.dp
                                         ) {
                                             listOf(5, 10).forEach { minutes ->
                                                 DropdownMenuItem(
@@ -273,7 +281,7 @@ fun SettingsScreen(
                                             }
                                         }
                                     }
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                     Box(modifier = Modifier.padding(12.dp)) {
                                         ArtSecondaryButton(
                                             text = strings.settingsTestNotification,
@@ -296,7 +304,7 @@ fun SettingsScreen(
                                         warnBg = status.pendingBg,
                                         onClick = if (!state.hasNotificationPermission) onRequestNotificationPermission else null
                                     )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                     ReadinessStatusRow(
                                         title = extras.exactAlarmStatusTitle,
                                         ok = state.canScheduleExactAlarms,
@@ -355,7 +363,7 @@ fun SettingsScreen(
                                         Box(
                                             modifier = Modifier
                                                 .size(34.dp)
-                                                .clip(RoundedCornerShape(10.dp))
+                                                .clip(CircleShape)
                                                 .background(MaterialTheme.colorScheme.primaryContainer),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -379,7 +387,7 @@ fun SettingsScreen(
                                         expandedLabel = true
                                     )
                                 }
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -390,7 +398,7 @@ fun SettingsScreen(
                                     Box(
                                         modifier = Modifier
                                             .size(36.dp)
-                                            .clip(RoundedCornerShape(10.dp))
+                                            .clip(CircleShape)
                                             .background(MaterialTheme.colorScheme.primaryContainer),
                                         contentAlignment = Alignment.Center
                                     ) {
@@ -415,7 +423,7 @@ fun SettingsScreen(
                                         )
                                     }
                                 }
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                HorizontalDivider(thickness = 1.25.dp, color = MaterialTheme.colorScheme.outline)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -464,58 +472,120 @@ fun SettingsScreen(
         var labelInput by remember(state.settings.medicationLabel) {
             mutableStateOf(state.settings.medicationLabel)
         }
-        AlertDialog(
+        Dialog(
             onDismissRequest = { showLabelDialog = false },
-            title = { Text(strings.settingsMedicationName) },
-            text = {
-                OutlinedTextField(
-                    value = labelInput,
-                    onValueChange = { if (it.length <= 28) labelInput = it },
-                    placeholder = { Text(strings.settingsMedicationNameHint) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("medication_label_input")
-                )
-            },
-            confirmButton = {
-                ArtPrimaryButton(
-                    text = strings.settingsSave,
-                    fullWidth = false,
-                    onClick = {
-                        onUpdateMedicationLabel(labelInput)
-                        showLabelDialog = false
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 8.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Text(
+                        text = strings.settingsMedicationName,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    OutlinedTextField(
+                        value = labelInput,
+                        onValueChange = { if (it.length <= 28) labelInput = it },
+                        placeholder = { Text(strings.settingsMedicationNameHint) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(22.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("medication_label_input")
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        ArtSecondaryButton(
+                            text = strings.settingsCancel,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant,
+                            onClick = { showLabelDialog = false },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ArtPrimaryButton(
+                            text = strings.settingsSave,
+                            onClick = {
+                                onUpdateMedicationLabel(labelInput)
+                                showLabelDialog = false
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { showLabelDialog = false }) { Text(strings.settingsCancel) }
+                }
             }
-        )
+        }
     }
 
     if (showResetDialog) {
-        AlertDialog(
+        Dialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text(strings.settingsResetTitle) },
-            text = { Text(strings.settingsResetMessage) },
-            confirmButton = {
-                ArtPrimaryButton(
-                    text = strings.settingsResetConfirm,
-                    fullWidth = false,
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                    onClick = {
-                        onClearAllRecords()
-                        showResetDialog = false
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 8.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Text(
+                        text = strings.settingsResetTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = strings.settingsResetMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        ArtSecondaryButton(
+                            text = strings.settingsCancel,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant,
+                            onClick = { showResetDialog = false },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ArtPrimaryButton(
+                            text = strings.settingsResetConfirm,
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                            onClick = {
+                                onClearAllRecords()
+                                showResetDialog = false
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) { Text(strings.settingsCancel) }
+                }
             }
-        )
+        }
     }
 }
 
@@ -529,11 +599,11 @@ private fun SegmentedIconTab(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(22.dp),
         color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
             .testTag(testTag)
     ) {
@@ -574,9 +644,10 @@ private fun SettingsSection(
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 4.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column { content() }
@@ -606,7 +677,7 @@ private fun SettingsToggleRow(
         Box(
             modifier = Modifier
                 .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
@@ -675,7 +746,7 @@ private fun SettingsClickableRow(
         Box(
             modifier = Modifier
                 .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
@@ -693,7 +764,7 @@ private fun SettingsClickableRow(
             modifier = Modifier.weight(1f)
         )
         Surface(
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.primaryContainer
         ) {
             Row(
@@ -767,7 +838,7 @@ private fun ReadinessStatusRow(
             )
         }
         Surface(
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(22.dp),
             color = if (ok) okBg else warnBg
         ) {
             Text(

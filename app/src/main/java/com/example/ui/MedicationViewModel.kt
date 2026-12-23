@@ -295,6 +295,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
                 confirmedAtMillis = System.currentTimeMillis()
             )
             AlarmScheduler.cancelSnooze(app)
+            settingsRepo.setSnoozeUsedDate("")
             NotificationHelper.cancelReminder(app)
             if (settings.isReminderEnabled) {
                 AlarmScheduler.scheduleDailyReminder(
@@ -338,6 +339,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
             if (date == DateKey.today() && status == DoseStatus.TAKEN) {
                 com.example.reminder.ReminderAlertController.stopAlert(app)
                 AlarmScheduler.cancelSnooze(app)
+                settingsRepo.setSnoozeUsedDate("")
                 NotificationHelper.cancelReminder(app)
                 if (settings.isReminderEnabled) {
                     AlarmScheduler.scheduleDailyReminder(
@@ -370,11 +372,13 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
             val updated = settingsRepo.getCurrentSettings()
             NotificationHelper.ensureChannels(app, updated)
             if (safeIsNotificationActive(app)) {
+                val snoozeAllowed = updated.snoozeUsedDate != DateKey.today().key
                 NotificationHelper.showPersistentReminder(
                     context = app,
                     settings = updated,
                     isTest = false,
-                    isRepost = true
+                    isRepost = true,
+                    snoozeAllowed = snoozeAllowed
                 )
             }
         }

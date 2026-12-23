@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -20,6 +21,7 @@ import com.example.data.DateKey
 import com.example.data.UserSettings
 import com.example.i18n.localizeDigits
 import com.example.i18n.stringsFor
+import com.example.ui.components.confirmDoseStringsFor
 
 object NotificationHelper {
 
@@ -103,12 +105,17 @@ object NotificationHelper {
         }
     }
 
-    fun buildAlertActivityIntent(context: Context, isTest: Boolean): Intent {
+    fun buildAlertActivityIntent(
+        context: Context,
+        isTest: Boolean,
+        fromSnooze: Boolean = false
+    ): Intent {
         return Intent(context, ReminderAlertActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_IS_TEST, isTest)
+            putExtra(EXTRA_SNOOZED, fromSnooze)
         }
     }
 
@@ -117,7 +124,8 @@ object NotificationHelper {
         settings: UserSettings,
         isTest: Boolean = false,
         isRepost: Boolean = false,
-        isSnoozedBanner: Boolean = false
+        isSnoozedBanner: Boolean = false,
+        snoozeAllowed: Boolean = true
     ) {
         if (!hasNotificationPermission(context)) return
         ensureChannels(context, settings)
@@ -143,18 +151,21 @@ object NotificationHelper {
         val fullScreenPendingIntent = PendingIntent.getActivity(
             context,
             104,
-            buildAlertActivityIntent(context, isTest),
+            buildAlertActivityIntent(context, isTest, fromSnooze = !snoozeAllowed),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val confirmIntent = Intent(context, DoseActionReceiver::class.java).apply {
-            action = ACTION_CONFIRM_TAKEN
+        // Launch centered themed confirmation dialog instead of confirming immediately
+        val confirmDialogIntent = Intent(context, ConfirmDoseActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_IS_TEST, isTest)
         }
-        val confirmPendingIntent = PendingIntent.getBroadcast(
+        val confirmPendingIntent = PendingIntent.getActivity(
             context,
             101,
-            confirmIntent,
+            confirmDialogIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -172,6 +183,7 @@ object NotificationHelper {
         val deleteIntent = Intent(context, DoseActionReceiver::class.java).apply {
             action = ACTION_REPOST
             putExtra(EXTRA_IS_TEST, isTest)
+            putExtra(EXTRA_SNOOZED, !snoozeAllowed)
         }
         val deletePendingIntent = PendingIntent.getBroadcast(
             context,
@@ -180,11 +192,13 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val bodyText = if (isSnoozedBanner) {
-            strings.toastSnoozed
-        } else {
-            strings.notifBody
+        val copy = confirmDoseStringsFor(settings.language)
+        val bodyText = when {
+            isSnoozedBanner -> strings.toastSnoozed
+            !snoozeAllowed -> copy.notifSnoozeLockedBody
+            else -> strings.notifBody
         }
+        val showSnoozeButton = snoozeAllowed && !isSnoozedBanner
         val snoozeLabel = "${strings.notifActionSnooze} (${settings.snoozeMinutes.localizeDigits(settings.language)} ${strings.settingsMinutesUnit})"
 
         val compactViews = RemoteViews(context.packageName, R.layout.notification_reminder_compact).apply {
@@ -198,9 +212,14 @@ object NotificationHelper {
             setTextViewText(R.id.notif_time_badge, formattedTime)
             setTextViewText(R.id.notif_body, bodyText)
             setTextViewText(R.id.notif_btn_confirm, strings.notifActionTaken)
-            setTextViewText(R.id.notif_btn_snooze, snoozeLabel)
             setOnClickPendingIntent(R.id.notif_btn_confirm, confirmPendingIntent)
-            setOnClickPendingIntent(R.id.notif_btn_snooze, snoozePendingIntent)
+            if (showSnoozeButton) {
+                setViewVisibility(R.id.notif_btn_snooze, View.VISIBLE)
+                setTextViewText(R.id.notif_btn_snooze, snoozeLabel)
+                setOnClickPendingIntent(R.id.notif_btn_snooze, snoozePendingIntent)
+            } else {
+                setViewVisibility(R.id.notif_btn_snooze, View.GONE)
+            }
         }
 
         val largeIconBitmap = try {

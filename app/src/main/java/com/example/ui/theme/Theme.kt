@@ -149,7 +149,7 @@ private val WarmOliveColorScheme = lightColorScheme(
     surfaceContainer = OliveSurfaceMuted,
     surfaceContainerHigh = OliveContainer,
     surfaceContainerHighest = OliveContainerStrong,
-    outline = Color(0xFFC5C0B0),
+    outline = Color(0xFFA59E8A),
     outlineVariant = OliveOutline,
     error = Color(0xFF963B3B),
     onError = Color.White,
@@ -179,7 +179,7 @@ private val SoftIndigoColorScheme = lightColorScheme(
     surfaceContainer = IndigoSurfaceMuted,
     surfaceContainerHigh = IndigoContainer,
     surfaceContainerHighest = IndigoContainerStrong,
-    outline = Color(0xFFC0C8E4),
+    outline = Color(0xFF99A4CC),
     outlineVariant = IndigoOutline,
     error = Color(0xFF9B2F4A),
     onError = Color.White,
@@ -209,7 +209,7 @@ private val CalmTealColorScheme = lightColorScheme(
     surfaceContainer = TealSurfaceMuted,
     surfaceContainerHigh = TealContainer,
     surfaceContainerHighest = TealContainerStrong,
-    outline = Color(0xFFB4D0CC),
+    outline = Color(0xFF84B0AA),
     outlineVariant = TealOutline,
     error = Color(0xFF963442),
     onError = Color.White,
@@ -218,9 +218,9 @@ private val CalmTealColorScheme = lightColorScheme(
 )
 
 private val ArtCareShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
+    small = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(22.dp),
+    large = RoundedCornerShape(28.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
 

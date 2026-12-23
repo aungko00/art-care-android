@@ -34,6 +34,7 @@ class DoseActionReceiver : BroadcastReceiver() {
                                 scheduledMinute = settings.reminderMinute,
                                 confirmedAtMillis = System.currentTimeMillis()
                             )
+                            app.settingsRepository.setSnoozeUsedDate("")
                             AlarmScheduler.cancelSnooze(context)
                             if (settings.isReminderEnabled) {
                                 AlarmScheduler.scheduleDailyReminder(
@@ -47,18 +48,32 @@ class DoseActionReceiver : BroadcastReceiver() {
                     }
 
                     NotificationHelper.ACTION_SNOOZE -> {
-                        ReminderAlertController.stopAlert(context)
                         if (isTest) {
+                            ReminderAlertController.stopAlert(context)
                             NotificationHelper.cancelReminder(context)
+                        } else if (settings.snoozeUsedDate == todayKey) {
+                            // Strict one-time snooze already used today: reject snooze and keep alert ringing persistently
+                            NotificationHelper.showPersistentReminder(
+                                context = context,
+                                settings = settings,
+                                isTest = false,
+                                isRepost = false,
+                                isSnoozedBanner = false,
+                                snoozeAllowed = false
+                            )
+                            ReminderAlertController.startAlert(context, settings)
                         } else {
+                            // Allow the single 5 or 10 minute snooze for today and lock out further snoozes
+                            ReminderAlertController.stopAlert(context)
+                            app.settingsRepository.setSnoozeUsedDate(todayKey)
                             AlarmScheduler.scheduleSnooze(context, settings.snoozeMinutes)
-                            // Keep the notification visible in a calm snoozed state until confirmed
                             NotificationHelper.showPersistentReminder(
                                 context = context,
                                 settings = settings,
                                 isTest = false,
                                 isRepost = true,
-                                isSnoozedBanner = true
+                                isSnoozedBanner = true,
+                                snoozeAllowed = false
                             )
                         }
                     }
@@ -69,11 +84,13 @@ class DoseActionReceiver : BroadcastReceiver() {
                         val todayRecord = app.doseRepository.getRecord(todayKey)
                         if (todayRecord?.parsedStatus != DoseStatus.TAKEN || isTest) {
                             if (settings.isReminderEnabled || isTest) {
+                                val snoozeAllowed = isTest || settings.snoozeUsedDate != todayKey
                                 NotificationHelper.showPersistentReminder(
                                     context = context,
                                     settings = settings,
                                     isTest = isTest,
-                                    isRepost = true
+                                    isRepost = true,
+                                    snoozeAllowed = snoozeAllowed
                                 )
                             }
                         }

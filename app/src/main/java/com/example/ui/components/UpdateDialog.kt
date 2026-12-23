@@ -77,10 +77,10 @@ fun UpdateAvailableDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .testTag("update_available_dialog"),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            tonalElevation = 6.dp
+            shadowElevation = 8.dp
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
@@ -98,7 +98,7 @@ fun UpdateAvailableDialog(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(42.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(14.dp))
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -129,8 +129,8 @@ fun UpdateAvailableDialog(
 
                 // Current -> New version pill card
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -185,7 +185,7 @@ fun UpdateAvailableDialog(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(22.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier
@@ -274,7 +274,7 @@ fun UpdateAvailableDialog(
 
                 if (!downloadError.isNullOrBlank()) {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(22.dp),
                         color = status.missedBg,
                         border = BorderStroke(1.dp, status.missedBorder),
                         modifier = Modifier.fillMaxWidth()
