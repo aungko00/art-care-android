@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,8 +52,8 @@ data class ConfirmDoseStrings(
 
 fun confirmDoseStringsFor(language: AppLanguage): ConfirmDoseStrings = when (language) {
     AppLanguage.MYANMAR -> ConfirmDoseStrings(
-        title = "ဆေးသောက်ပြီးကြောင်း အတည်ပြုမလား?",
-        body = "ယနေ့အတွက် သင့် ART ဆေးကို သောက်ပြီးပါပြီလား? အတည်ပြုပြီးပါက ယနေ့သတိပေးချက်ကို ရပ်နားပါမည်။",
+        title = "ဆေးသောက်ပြီးကြောင်း\nအတည်ပြုမလား?",
+        body = "ယနေ့အတွက် သင့် ART ဆေးကို သောက်ပြီးပါပြီလား?\nအတည်ပြုပြီးပါက ယနေ့သတိပေးချက်ကို ရပ်နားပါမည်။",
         yesLabel = "ဟုတ်ကဲ့၊ သောက်ပြီးပါပြီ",
         noLabel = "မသောက်ရသေးပါ",
         snoozeExhaustedNote = "ခဏရွှေ့ဆိုင်း (Snooze) ကို တစ်ကြိမ်သုံးပြီးပါပြီ။ ဆေးသောက်ပြီးကြောင်း အတည်ပြုမှသာ သတိပေးသံ ရပ်ပါမည်။",
@@ -185,9 +185,9 @@ fun ConfirmDoseDialogCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 24.dp),
+                .padding(horizontal = 20.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Circular Emerald Check Badge
             Box(
@@ -254,12 +254,12 @@ fun ConfirmDoseDialogCard(
                     testTag = "confirm_dialog_yes_button",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 52.dp)
+                        .height(50.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 12.dp),
+                            .padding(horizontal = 18.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -267,7 +267,7 @@ fun ConfirmDoseDialogCard(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
                             tint = yesAccent,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -276,6 +276,7 @@ fun ConfirmDoseDialogCard(
                             color = yesAccent,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
+                            softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -291,12 +292,12 @@ fun ConfirmDoseDialogCard(
                     testTag = "confirm_dialog_cancel_button",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 50.dp)
+                        .height(48.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 11.dp),
+                            .padding(horizontal = 18.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -304,7 +305,7 @@ fun ConfirmDoseDialogCard(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = null,
                             tint = noInk,
-                            modifier = Modifier.size(19.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(7.dp))
                         Text(
@@ -313,6 +314,7 @@ fun ConfirmDoseDialogCard(
                             color = noInk,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
+                            softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
                     }

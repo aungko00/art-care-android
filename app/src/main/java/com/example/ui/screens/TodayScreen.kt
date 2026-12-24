@@ -92,6 +92,9 @@ import com.example.ui.components.ConfirmDoseDialog
 import com.example.ui.components.DoseTimePickerDialog
 import com.example.ui.components.Soft3DPillSurface
 import com.example.ui.components.isArtDarkTheme
+import com.example.ui.theme.ArtCareLineHeightStyle
+import com.example.ui.theme.ArtCarePlatformTextStyle
+import com.example.ui.theme.LocalLanguageFontScale
 import com.example.ui.theme.statusColors
 import kotlinx.coroutines.delay
 import java.util.Calendar
@@ -176,11 +179,12 @@ fun TodayScreen(
                             shadowElevation = 4.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .height(32.dp)
                                 .testTag("alerts_active_pill")
                         ) {
                             Row(
                                 modifier = Modifier
-                                    .padding(horizontal = 12.dp, vertical = 5.dp)
+                                    .padding(horizontal = 12.dp)
                                     .alpha(pulseAlpha),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -468,10 +472,12 @@ private fun HeroDoseCard(
                     shape = RoundedCornerShape(50),
                     color = if (isTaken) status.heroDeepTaken else status.pendingBg,
                     border = if (isTaken) null else BorderStroke(1.dp, status.pendingBorder.copy(alpha = 0.7f)),
-                    modifier = Modifier.testTag("today_status_badge")
+                    modifier = Modifier
+                        .height(26.dp)
+                        .testTag("today_status_badge")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
@@ -611,12 +617,12 @@ private fun HeroDoseCard(
                                 testTag = "undo_today_button",
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
+                                    .height(48.dp)
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        .padding(horizontal = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
                                 ) {
@@ -720,12 +726,12 @@ private fun HeroDoseCard(
                                 testTag = "confirm_dose_button",
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
+                                    .height(48.dp)
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        .padding(horizontal = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
                                 ) {
@@ -825,45 +831,53 @@ private fun DoseClockRing(
                     .background(gapColor),
                 contentAlignment = Alignment.Center
             ) {
-                // Solid deep circular dial holding icon + bold time + period
+                // Solid deep circular dial holding icon + bold time + period (unclipped in all scripts)
+                val isNonAsciiDial = timeNumeric.any { it.code >= 128 } || timePeriod.any { it.code >= 128 }
                 Box(
                     modifier = Modifier
                         .size(80.dp)
                         .clip(CircleShape)
-                        .background(dialColor),
+                        .background(dialColor)
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                        verticalArrangement = Arrangement.spacedBy(if (isNonAsciiDial) 0.dp else 1.dp, Alignment.CenterVertically)
                     ) {
                         Icon(
                             imageVector = if (isTaken) Icons.Rounded.CheckCircle else Icons.Rounded.Alarm,
                             contentDescription = null,
                             tint = Color.White.copy(alpha = 0.94f),
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(if (isNonAsciiDial) 14.dp else 15.dp)
                         )
                         Text(
                             text = timeNumeric,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = 19.5.sp,
-                                lineHeight = 21.sp,
-                                fontFeatureSettings = "tnum"
+                                fontSize = if (isNonAsciiDial) 15.5.sp else 19.sp,
+                                lineHeight = if (isNonAsciiDial) 18.sp else 21.sp,
+                                fontFeatureSettings = "tnum",
+                                platformStyle = ArtCarePlatformTextStyle,
+                                lineHeightStyle = ArtCareLineHeightStyle
                             ),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
+                            softWrap = false,
                             textAlign = TextAlign.Center
                         )
                         Text(
                             text = timePeriod,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.5.sp,
-                                lineHeight = 12.sp
+                                fontSize = if (isNonAsciiDial) 9.8.sp else 10.5.sp,
+                                lineHeight = if (isNonAsciiDial) 12.5.sp else 12.sp,
+                                platformStyle = ArtCarePlatformTextStyle,
+                                lineHeightStyle = ArtCareLineHeightStyle
                             ),
-                            color = Color.White.copy(alpha = 0.90f),
+                            color = Color.White.copy(alpha = 0.92f),
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
+                            softWrap = false,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -912,7 +926,7 @@ private fun StatTileCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 58.dp),
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -921,7 +935,7 @@ private fun StatTileCard(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 9.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -941,7 +955,7 @@ private fun StatTileCard(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(1.dp)
+                verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)
             ) {
                 AutoFitSingleLineText(
                     text = value,
@@ -1013,10 +1027,11 @@ private fun SevenDayStripCard(
                     Soft3DPillSurface(
                         shape = RoundedCornerShape(50),
                         elevation = 5.dp,
-                        borderWidth = 1.4.dp
+                        borderWidth = 1.4.dp,
+                        modifier = Modifier.height(32.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 11.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
@@ -1066,15 +1081,17 @@ private fun SevenDayStripCard(
                             .weight(1f)
                             .clip(RoundedCornerShape(16.dp))
                             .clickable { onDayTap(day) }
-                            .padding(vertical = 2.dp)
+                            .padding(vertical = 2.dp, horizontal = 1.dp)
                             .testTag("strip_day_${day.key}")
                     ) {
-                        Text(
+                        AutoFitSingleLineText(
                             text = strings.weekdayShort.getOrElse(day.dayOfWeekIndex()) { "" },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1
+                            maxFontSize = 11.sp,
+                            minFontSize = 7.5.sp,
+                            textAlign = TextAlign.Center
                         )
                         Box(
                             modifier = Modifier
@@ -1085,9 +1102,13 @@ private fun SevenDayStripCard(
                         ) {
                             Text(
                                 text = day.day.localizeDigits(language),
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    platformStyle = ArtCarePlatformTextStyle,
+                                    lineHeightStyle = ArtCareLineHeightStyle
+                                ),
                                 color = fgColor,
-                                fontWeight = if (isToday || record != null) FontWeight.Bold else FontWeight.Medium
+                                fontWeight = if (isToday || record != null) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1
                             )
                         }
                     }
@@ -1215,12 +1236,21 @@ private fun AutoFitSingleLineText(
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Start
 ) {
-    var fontSize by remember(text, maxFontSize, minFontSize) { mutableStateOf(maxFontSize) }
-    var readyToDraw by remember(text, maxFontSize, minFontSize) { mutableStateOf(false) }
+    val scale = LocalLanguageFontScale.current
+    val effectiveMax = (maxFontSize.value * scale).coerceAtLeast(minFontSize.value).sp
+    val effectiveMin = (minFontSize.value * scale).coerceAtLeast(7.5f).sp
+    var fontSize by remember(text, effectiveMax, effectiveMin) { mutableStateOf(effectiveMax) }
+    var readyToDraw by remember(text, effectiveMax, effectiveMin) { mutableStateOf(false) }
+    val lineFactor = if (scale < 0.9f) 1.38f else 1.24f
 
     Text(
         text = text,
-        style = style.copy(fontSize = fontSize),
+        style = style.copy(
+            fontSize = fontSize,
+            lineHeight = (fontSize.value * lineFactor).sp,
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
+        ),
         color = color,
         fontWeight = fontWeight,
         maxLines = 1,
@@ -1228,8 +1258,8 @@ private fun AutoFitSingleLineText(
         overflow = TextOverflow.Clip,
         textAlign = textAlign,
         onTextLayout = { result ->
-            if (result.hasVisualOverflow && fontSize > minFontSize) {
-                val next = (fontSize.value - 0.5f).coerceAtLeast(minFontSize.value)
+            if (result.hasVisualOverflow && fontSize > effectiveMin) {
+                val next = (fontSize.value - 0.5f).coerceAtLeast(effectiveMin.value)
                 if (next < fontSize.value) {
                     fontSize = next.sp
                 } else {

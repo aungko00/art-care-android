@@ -261,7 +261,10 @@ fun ArtCareTheme(
         }
     }
 
-    CompositionLocalProvider(LocalStatusPalette provides statusPalette) {
+    CompositionLocalProvider(
+        LocalStatusPalette provides statusPalette,
+        LocalLanguageFontScale provides languageOpticalFontScale(language)
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = artCareTypography(isMyanmar = isMyanmar, language = language),

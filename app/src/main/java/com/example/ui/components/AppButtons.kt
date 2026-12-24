@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,6 +39,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.ui.theme.ArtCareLineHeightStyle
+import com.example.ui.theme.ArtCarePlatformTextStyle
+import com.example.ui.theme.NunitoBodyFamily
+import com.example.ui.theme.isPureAscii
 
 /**
  * Returns true when the active theme uses a dark background surface.
@@ -260,7 +266,7 @@ fun Soft3DValuePill(
     val fg = textColor ?: if (isDark) Color(0xFFF0F3F8) else Color(0xFF1B212A)
 
     Soft3DPillSurface(
-        modifier = modifier,
+        modifier = modifier.height(32.dp),
         shape = RoundedCornerShape(50),
         elevation = 5.dp,
         borderWidth = 1.25.dp,
@@ -269,8 +275,22 @@ fun Soft3DValuePill(
         borderAccent = borderAccent,
         borderAccentStrength = borderAccentStrength
     ) {
+        val textStyle = if (isPureAscii(text)) {
+            MaterialTheme.typography.labelLarge.copy(
+                fontFamily = NunitoBodyFamily,
+                fontSize = 13.sp,
+                lineHeight = 16.sp,
+                platformStyle = ArtCarePlatformTextStyle,
+                lineHeightStyle = ArtCareLineHeightStyle
+            )
+        } else {
+            MaterialTheme.typography.labelLarge.copy(
+                platformStyle = ArtCarePlatformTextStyle,
+                lineHeightStyle = ArtCareLineHeightStyle
+            )
+        }
         Row(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -284,10 +304,11 @@ fun Soft3DValuePill(
             }
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
+                style = textStyle,
                 color = fg,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
             if (trailingIcon != null) {
@@ -371,7 +392,7 @@ fun ArtPrimaryButton(
     Soft3DPillSurface(
         modifier = modifier
             .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
-            .heightIn(min = 52.dp)
+            .height(50.dp)
             .hoverScaleAndCursor(hover),
         shape = shape,
         elevation = if (enabled) hover.elevation else 0.dp,
@@ -386,7 +407,7 @@ fun ArtPrimaryButton(
         testTag = testTag
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -412,6 +433,7 @@ fun ArtPrimaryButton(
                 color = effectiveFg,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -448,7 +470,7 @@ fun ArtSecondaryButton(
     Soft3DPillSurface(
         modifier = modifier
             .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
-            .heightIn(min = 48.dp)
+            .height(48.dp)
             .hoverScaleAndCursor(hover),
         shape = shape,
         elevation = if (enabled) hover.elevation else 0.dp,
@@ -459,7 +481,7 @@ fun ArtSecondaryButton(
         testTag = testTag
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -478,6 +500,7 @@ fun ArtSecondaryButton(
                 color = effectiveFg,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }

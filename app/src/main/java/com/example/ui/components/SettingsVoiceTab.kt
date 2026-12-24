@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,7 +45,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.i18n.UpgradeStrings
+import com.example.ui.theme.ArtCareLineHeightStyle
+import com.example.ui.theme.ArtCarePlatformTextStyle
+import com.example.ui.theme.NunitoBodyFamily
+import com.example.ui.theme.isPureAscii
 import com.example.ui.theme.statusColors
 import com.example.voice.ReminderTone
 import com.example.voice.ToneCategory
@@ -161,7 +167,17 @@ fun SettingsToneTabContent(
                         )
                         Text(
                             text = effectiveSelectedTitle,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = if (isPureAscii(effectiveSelectedTitle)) {
+                                MaterialTheme.typography.titleSmall.copy(
+                                    fontFamily = NunitoBodyFamily,
+                                    fontSize = 14.sp,
+                                    lineHeight = 18.sp,
+                                    platformStyle = ArtCarePlatformTextStyle,
+                                    lineHeightStyle = ArtCareLineHeightStyle
+                                )
+                            } else {
+                                MaterialTheme.typography.titleSmall
+                            },
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -196,11 +212,14 @@ fun SettingsToneTabContent(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
+                    textStyle = MaterialTheme.typography.bodyMedium,
                     placeholder = {
                         Text(
                             text = upgradeStrings.toneSearchHint,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     },
                     leadingIcon = {
@@ -255,12 +274,12 @@ fun SettingsToneTabContent(
                             onClick = { selectedFilter = category },
                             rippleColor = fg,
                             testTag = "tone_filter_${category.name.lowercase()}",
-                            modifier = Modifier.heightIn(min = 48.dp)
+                            modifier = Modifier.height(48.dp)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp)
+                                modifier = Modifier.padding(horizontal = 14.dp)
                             ) {
                                 Icon(
                                     imageVector = when (category) {
@@ -274,9 +293,21 @@ fun SettingsToneTabContent(
                                 )
                                 Text(
                                     text = label,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = if (isPureAscii(label)) {
+                                        MaterialTheme.typography.labelLarge.copy(
+                                            fontFamily = NunitoBodyFamily,
+                                            fontSize = 13.5.sp,
+                                            lineHeight = 16.sp,
+                                            platformStyle = ArtCarePlatformTextStyle,
+                                            lineHeightStyle = ArtCareLineHeightStyle
+                                        )
+                                    } else {
+                                        MaterialTheme.typography.labelLarge
+                                    },
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
-                                    color = fg
+                                    color = fg,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -385,7 +416,17 @@ private fun ToneRowCard(
                 ) {
                     Text(
                         text = tone.title,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = if (isPureAscii(tone.title)) {
+                            MaterialTheme.typography.titleSmall.copy(
+                                fontFamily = NunitoBodyFamily,
+                                fontSize = 14.sp,
+                                lineHeight = 18.sp,
+                                platformStyle = ArtCarePlatformTextStyle,
+                                lineHeightStyle = ArtCareLineHeightStyle
+                            )
+                        } else {
+                            MaterialTheme.typography.titleSmall
+                        },
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -407,22 +448,49 @@ private fun ToneRowCard(
                 ) {
                     Text(
                         text = categoryLabel,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = if (isPureAscii(categoryLabel)) {
+                            MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = NunitoBodyFamily,
+                                fontSize = 11.sp,
+                                lineHeight = 14.sp,
+                                platformStyle = ArtCarePlatformTextStyle,
+                                lineHeightStyle = ArtCareLineHeightStyle
+                            )
+                        } else {
+                            MaterialTheme.typography.labelSmall
+                        },
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
                     if (tone.isDefault) {
                         Surface(
                             shape = RoundedCornerShape(22.dp),
-                            color = MaterialTheme.colorScheme.surface
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.height(20.dp)
                         ) {
-                            Text(
-                                text = defaultLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
-                            )
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 7.dp)
+                            ) {
+                                Text(
+                                    text = defaultLabel,
+                                    style = if (isPureAscii(defaultLabel)) {
+                                        MaterialTheme.typography.labelSmall.copy(
+                                            fontFamily = NunitoBodyFamily,
+                                            fontSize = 10.5.sp,
+                                            lineHeight = 12.sp,
+                                            platformStyle = ArtCarePlatformTextStyle,
+                                            lineHeightStyle = ArtCareLineHeightStyle
+                                        )
+                                    } else {
+                                        MaterialTheme.typography.labelSmall
+                                    },
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }

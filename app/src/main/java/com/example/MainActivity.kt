@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -84,6 +85,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -100,7 +102,10 @@ import com.example.ui.screens.DayDetailSheet
 import com.example.ui.screens.RequiredPermissionsGate
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TodayScreen
+import com.example.ui.theme.ArtCareLineHeightStyle
+import com.example.ui.theme.ArtCarePlatformTextStyle
 import com.example.ui.theme.ArtCareTheme
+import com.example.ui.theme.FredokaDisplayFamily
 
 import androidx.core.view.WindowCompat
 import com.example.i18n.upgradeStringsFor
@@ -312,7 +317,8 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                                .height(56.dp)
+                                .padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -330,9 +336,16 @@ private fun ArtCareAppShell(viewModel: MedicationViewModel) {
                                 )
                                 Text(
                                     text = strings.appTitle,
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontFamily = FredokaDisplayFamily,
+                                        fontSize = 19.sp,
+                                        lineHeight = 22.sp,
+                                        platformStyle = ArtCarePlatformTextStyle,
+                                        lineHeightStyle = ArtCareLineHeightStyle
+                                    ),
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
                                 )
                             }
                             LanguageDropdownButton(
@@ -549,21 +562,21 @@ private fun BentoFloatingBottomNav(
                         color = pillBg,
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 48.dp)
+                            .height(48.dp)
                             .clip(RoundedCornerShape(22.dp))
                             .clickable { onSelectTab(item.tab) }
                             .testTag(item.testTag)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+                            horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)
                         ) {
                             Icon(
                                 imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
                                 contentDescription = item.label,
                                 tint = contentTint,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(19.dp)
                             )
                             Text(
                                 text = item.label,
@@ -571,6 +584,7 @@ private fun BentoFloatingBottomNav(
                                 color = contentTint,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }

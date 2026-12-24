@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,7 +37,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.i18n.AppLanguage
+import com.example.ui.theme.ArtCareLineHeightStyle
+import com.example.ui.theme.ArtCarePlatformTextStyle
+import com.example.ui.theme.NunitoBodyFamily
 
 @Composable
 fun LanguageDropdownButton(
@@ -60,7 +65,7 @@ fun LanguageDropdownButton(
         Soft3DPillSurface(
             modifier = Modifier
                 .hoverScaleAndCursor(hoverState)
-                .heightIn(min = 48.dp),
+                .then(if (expandedLabel) Modifier.heightIn(min = 48.dp) else Modifier.height(48.dp)),
             shape = RoundedCornerShape(50),
             elevation = if (hoverState.isHovered) 8.dp else 6.dp,
             borderWidth = 1.5.dp,
@@ -69,9 +74,9 @@ fun LanguageDropdownButton(
             testTag = "language_dropdown_button"
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Language,
@@ -81,9 +86,20 @@ fun LanguageDropdownButton(
                 )
                 Text(
                     text = if (expandedLabel) selectedLanguage.nativeName else selectedLanguage.shortLabel,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = if (expandedLabel) {
+                        MaterialTheme.typography.labelLarge
+                    } else {
+                        MaterialTheme.typography.labelLarge.copy(
+                            fontFamily = NunitoBodyFamily,
+                            fontSize = 13.5.sp,
+                            lineHeight = 16.sp,
+                            platformStyle = ArtCarePlatformTextStyle,
+                            lineHeightStyle = ArtCareLineHeightStyle
+                        )
+                    },
                     color = inkColor,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
                 )
                 Icon(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
@@ -123,7 +139,13 @@ fun LanguageDropdownButton(
                                 ) {
                                     Text(
                                         text = lang.shortLabel,
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontFamily = NunitoBodyFamily,
+                                            fontSize = 11.sp,
+                                            lineHeight = 14.sp,
+                                            platformStyle = ArtCarePlatformTextStyle,
+                                            lineHeightStyle = ArtCareLineHeightStyle
+                                        ),
                                         color = if (isSelected) {
                                             MaterialTheme.colorScheme.primary
                                         } else {
@@ -146,7 +168,13 @@ fun LanguageDropdownButton(
                                     )
                                     Text(
                                         text = lang.englishName,
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontFamily = NunitoBodyFamily,
+                                            fontSize = 11.sp,
+                                            lineHeight = 14.sp,
+                                            platformStyle = ArtCarePlatformTextStyle,
+                                            lineHeightStyle = ArtCareLineHeightStyle
+                                        ),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }

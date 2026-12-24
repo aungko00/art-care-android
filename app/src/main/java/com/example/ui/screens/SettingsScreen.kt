@@ -69,6 +69,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.shape.CircleShape
@@ -93,6 +94,10 @@ import com.example.ui.components.Soft3DPillSurface
 import com.example.ui.components.Soft3DValuePill
 import com.example.ui.components.isArtDarkTheme
 import com.example.ui.theme.AppThemeMode
+import com.example.ui.theme.ArtCareLineHeightStyle
+import com.example.ui.theme.ArtCarePlatformTextStyle
+import com.example.ui.theme.NunitoBodyFamily
+import com.example.ui.theme.isPureAscii
 import com.example.ui.theme.statusColors
 import com.example.voice.ReminderTone
 
@@ -620,6 +625,21 @@ private fun SegmentedIconTab(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
 
+    val tabLabelStyle = if (isPureAscii(label)) {
+        MaterialTheme.typography.labelSmall.copy(
+            fontFamily = NunitoBodyFamily,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
+        )
+    } else {
+        MaterialTheme.typography.labelSmall.copy(
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
+        )
+    }
+
     if (selected) {
         Soft3DPillSurface(
             shape = RoundedCornerShape(22.dp),
@@ -632,12 +652,12 @@ private fun SegmentedIconTab(
             onClick = onClick,
             rippleColor = fg,
             testTag = testTag,
-            modifier = modifier.heightIn(min = 48.dp)
+            modifier = modifier.height(54.dp)
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 3.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
             ) {
                 Icon(
                     imageVector = icon,
@@ -647,7 +667,7 @@ private fun SegmentedIconTab(
                 )
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = tabLabelStyle,
                     color = fg,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -661,15 +681,15 @@ private fun SegmentedIconTab(
             shape = RoundedCornerShape(22.dp),
             color = Color.Transparent,
             modifier = modifier
-                .heightIn(min = 48.dp)
+                .height(54.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .clickable(onClick = onClick)
                 .testTag(testTag)
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 3.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
             ) {
                 Icon(
                     imageVector = icon,
@@ -679,7 +699,7 @@ private fun SegmentedIconTab(
                 )
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = tabLabelStyle,
                     color = fg,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
@@ -738,8 +758,8 @@ private fun SettingsToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 54.dp)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -803,8 +823,8 @@ private fun SettingsClickableRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 54.dp)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {

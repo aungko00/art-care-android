@@ -1,10 +1,13 @@
 package com.example.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.i18n.AppLanguage
@@ -68,9 +71,46 @@ val ZcoolXiaoWeiChineseFamily = FontFamily(
     Font(R.font.zcool_xiaowei, FontWeight.Bold)
 )
 
+// Removes Android's oversized per-font top/bottom padding and vertically centers glyphs
+// so non-Latin fonts align identically with Latin icons, pills, and cards.
+val ArtCarePlatformTextStyle = PlatformTextStyle(includeFontPadding = false)
+val ArtCareLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.None
+)
+
+/**
+ * Optical scale factor applied per language so glyphs across Myanmar, Thai, Hindi,
+ * CJK, and Latin scripts appear balanced at the same visual size and container height.
+ */
+fun languageOpticalFontScale(language: AppLanguage): Float = when (language) {
+    AppLanguage.MYANMAR -> 0.84f
+    AppLanguage.THAI, AppLanguage.HINDI -> 0.91f
+    AppLanguage.JAPANESE, AppLanguage.KOREAN, AppLanguage.CHINESE -> 0.94f
+    AppLanguage.ENGLISH,
+    AppLanguage.FRENCH,
+    AppLanguage.SPANISH,
+    AppLanguage.MALAY -> 1.00f
+}
+
+/**
+ * Returns true if the string consists exclusively of printable ASCII characters,
+ * allowing Latin tokens ("ART Care", "MY", "eg", "Default (262)") to render with
+ * crisp Fredoka/Nunito metrics instead of non-Latin fallback glyph metrics.
+ */
+fun isPureAscii(text: String): Boolean = text.isNotEmpty() && text.all { it.code < 128 }
+
+val LocalLanguageFontScale = compositionLocalOf { 1.0f }
+
+private fun scaledSp(base: Float, scale: Float, minFloor: Float = 10f) =
+    (base * scale).coerceAtLeast(minFloor).sp
+
+private fun scaledLineSp(baseSize: Float, scale: Float, lineMultiplier: Float, minSizeFloor: Float = 10f) =
+    ((baseSize * scale).coerceAtLeast(minSizeFloor) * lineMultiplier).sp
+
 /**
  * Builds Material 3 Typography with distinctive, cohesive bundled Google Fonts
- * tailored to EVERY supported app language.
+ * optically normalized across EVERY supported app language.
  */
 fun artCareTypography(
     isMyanmar: Boolean,
@@ -89,86 +129,113 @@ fun artCareTypography(
         AppLanguage.MALAY -> FredokaDisplayFamily to NunitoBodyFamily
     }
 
-    val lineBoost = when (language) {
-        AppLanguage.MYANMAR -> 1.04f
-        AppLanguage.THAI, AppLanguage.HINDI -> 1.03f
-        else -> 1.00f
+    val fontScale = languageOpticalFontScale(language)
+    // Extra line-height headroom strictly prevents vertical clipping of Myanmar/Thai/Devanagari diacritics
+    val lineMult = when (language) {
+        AppLanguage.MYANMAR -> 1.42f
+        AppLanguage.THAI, AppLanguage.HINDI -> 1.36f
+        AppLanguage.JAPANESE, AppLanguage.KOREAN, AppLanguage.CHINESE -> 1.30f
+        else -> 1.28f
     }
 
     return Typography(
         displayLarge = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 40.sp,
-            lineHeight = (48 * lineBoost).sp,
-            letterSpacing = (-0.2).sp
+            fontSize = scaledSp(40f, fontScale, 28f),
+            lineHeight = scaledLineSp(40f, fontScale, 1.22f, 28f),
+            letterSpacing = (-0.2).sp,
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         headlineLarge = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 29.sp,
-            lineHeight = (36 * lineBoost).sp,
-            letterSpacing = (-0.1).sp
+            fontSize = scaledSp(29f, fontScale, 22f),
+            lineHeight = scaledLineSp(29f, fontScale, lineMult, 22f),
+            letterSpacing = (-0.1).sp,
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         headlineMedium = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 22.sp,
-            lineHeight = (29 * lineBoost).sp
+            fontSize = scaledSp(22f, fontScale, 17f),
+            lineHeight = scaledLineSp(22f, fontScale, lineMult, 17f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         titleLarge = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 19.sp,
-            lineHeight = (26 * lineBoost).sp
+            fontSize = scaledSp(19f, fontScale, 15.5f),
+            lineHeight = scaledLineSp(19f, fontScale, lineMult, 15.5f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         titleMedium = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
-            lineHeight = (23 * lineBoost).sp
+            fontSize = scaledSp(16f, fontScale, 13f),
+            lineHeight = scaledLineSp(16f, fontScale, lineMult, 13f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         titleSmall = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
-            lineHeight = (20 * lineBoost).sp
+            fontSize = scaledSp(14f, fontScale, 11.5f),
+            lineHeight = scaledLineSp(14f, fontScale, lineMult, 11.5f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         bodyLarge = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
-            lineHeight = (24 * lineBoost).sp
+            fontSize = scaledSp(16f, fontScale, 13f),
+            lineHeight = scaledLineSp(16f, fontScale, lineMult, 13f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         bodyMedium = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
-            lineHeight = (21 * lineBoost).sp
+            fontSize = scaledSp(14f, fontScale, 11.5f),
+            lineHeight = scaledLineSp(14f, fontScale, lineMult, 11.5f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         bodySmall = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            lineHeight = (18 * lineBoost).sp
+            fontSize = scaledSp(12f, fontScale, 10.2f),
+            lineHeight = scaledLineSp(12f, fontScale, lineMult, 10.2f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         labelLarge = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            lineHeight = (20 * lineBoost).sp
+            fontSize = scaledSp(14f, fontScale, 11.5f),
+            lineHeight = scaledLineSp(14f, fontScale, 1.32f, 11.5f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         labelMedium = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
-            lineHeight = (17 * lineBoost).sp
+            fontSize = scaledSp(12f, fontScale, 10.2f),
+            lineHeight = scaledLineSp(12f, fontScale, 1.30f, 10.2f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         ),
         labelSmall = TextStyle(
             fontFamily = bodyFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
-            lineHeight = (15 * lineBoost).sp
+            fontSize = scaledSp(11f, fontScale, 9.6f),
+            lineHeight = scaledLineSp(11f, fontScale, 1.30f, 9.6f),
+            platformStyle = ArtCarePlatformTextStyle,
+            lineHeightStyle = ArtCareLineHeightStyle
         )
     )
 }
