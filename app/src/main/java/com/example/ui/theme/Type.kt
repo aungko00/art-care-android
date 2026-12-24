@@ -130,12 +130,12 @@ fun artCareTypography(
     }
 
     val fontScale = languageOpticalFontScale(language)
-    // Extra line-height headroom strictly prevents vertical clipping of Myanmar/Thai/Devanagari diacritics
+    // Trim.Both collapses invisible hhea/OS2 padding; lineMult governs inter-line spacing for diacritics.
     val lineMult = when (language) {
-        AppLanguage.MYANMAR -> 1.42f
-        AppLanguage.THAI, AppLanguage.HINDI -> 1.36f
-        AppLanguage.JAPANESE, AppLanguage.KOREAN, AppLanguage.CHINESE -> 1.30f
-        else -> 1.28f
+        AppLanguage.MYANMAR -> 1.36f
+        AppLanguage.THAI, AppLanguage.HINDI -> 1.32f
+        AppLanguage.JAPANESE, AppLanguage.KOREAN, AppLanguage.CHINESE -> 1.28f
+        else -> 1.26f
     }
 
     return Typography(

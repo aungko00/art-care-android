@@ -121,17 +121,29 @@ fun CalendarScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text(
-                                    text = strings.statMonthlyRate,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = state.monthStats.adherencePercent?.let { "${it.localizeDigits(language)}%" } ?: "—",
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                Box(
+                                    modifier = Modifier.height(16.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Text(
+                                        text = strings.statMonthlyRate,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier.height(34.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Text(
+                                        text = state.monthStats.adherencePercent?.let { "${it.localizeDigits(language)}%" } ?: "—",
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 MiniCountChip(
@@ -255,8 +267,13 @@ fun CalendarScreen(
                             )
                         }
 
-                        // Localized Weekday Row
-                        Row(modifier = Modifier.fillMaxWidth()) {
+                        // Localized Weekday Row (uniform 20.dp height across all scripts)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(20.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             strings.weekdayShort.forEach { dayLabel ->
                                 Text(
                                     text = dayLabel,
@@ -469,17 +486,20 @@ private fun MiniCountChip(
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = bg,
-        border = BorderStroke(1.dp, fg.copy(alpha = 0.25f))
+        border = BorderStroke(1.dp, fg.copy(alpha = 0.25f)),
+        modifier = Modifier.height(50.dp)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.padding(horizontal = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
         ) {
             Text(
                 text = countText,
                 style = MaterialTheme.typography.titleMedium,
                 color = fg,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
             )
             Text(
                 text = label,

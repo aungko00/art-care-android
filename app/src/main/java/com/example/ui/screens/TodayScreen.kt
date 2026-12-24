@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -142,23 +143,37 @@ fun TodayScreen(
                         .padding(horizontal = 2.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        AutoFitSingleLineText(
-                            text = greeting,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            fontWeight = FontWeight.Bold,
-                            maxFontSize = 20.sp,
-                            minFontSize = 14.sp
-                        )
-                        AutoFitSingleLineText(
-                            text = state.today.formatReadable(strings, language),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium,
-                            maxFontSize = 12.sp,
-                            minFontSize = 9.sp
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(26.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            AutoFitSingleLineText(
+                                text = greeting,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontWeight = FontWeight.Bold,
+                                maxFontSize = 20.sp,
+                                minFontSize = 14.sp
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(18.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            AutoFitSingleLineText(
+                                text = state.today.formatReadable(strings, language),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Medium,
+                                maxFontSize = 12.sp,
+                                minFontSize = 9.sp
+                            )
+                        }
                     }
 
                     if (state.hasNotificationPermission && state.settings.isReminderEnabled) {
@@ -284,7 +299,7 @@ fun TodayScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(IntrinsicSize.Max),
+                        .height(60.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatTileCard(
@@ -429,10 +444,11 @@ private fun HeroDoseCard(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Header row: Scheduled icon + label on left, status badge on right
+            // Header row: Scheduled icon + label on left, status badge on right (fixed 28.dp height)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(28.dp)
                     .padding(horizontal = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -555,16 +571,18 @@ private fun HeroDoseCard(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            // Deep Emerald confirmation card
+                            // Deep Emerald confirmation card (fixed 72.dp height matching Pending box)
                             Surface(
                                 shape = RoundedCornerShape(22.dp),
                                 color = status.heroDeepTaken,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(72.dp)
                             ) {
                                 Row(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                                        .fillMaxSize()
+                                        .padding(horizontal = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(9.dp)
                                 ) {
@@ -649,19 +667,22 @@ private fun HeroDoseCard(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            // Deep Theme Pending info card with "Time Remaining" label
+                            // Deep Theme Pending info card with fixed 72.dp height across all languages
                             Surface(
                                 shape = RoundedCornerShape(22.dp),
                                 color = status.heroDeepPending,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(72.dp)
                             ) {
                                 Column(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 10.dp, vertical = 10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                        .fillMaxSize()
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(
+                                        modifier = Modifier.height(20.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
@@ -686,12 +707,13 @@ private fun HeroDoseCard(
                                             color = Color.White.copy(alpha = 0.16f),
                                             modifier = Modifier
                                                 .fillMaxWidth()
+                                                .height(30.dp)
                                                 .testTag("today_live_countdown")
                                         ) {
                                             Box(
                                                 modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                                                    .fillMaxSize()
+                                                    .padding(horizontal = 8.dp),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 AutoFitSingleLineText(
@@ -843,43 +865,53 @@ private fun DoseClockRing(
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(if (isNonAsciiDial) 0.dp else 1.dp, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)
                     ) {
                         Icon(
                             imageVector = if (isTaken) Icons.Rounded.CheckCircle else Icons.Rounded.Alarm,
                             contentDescription = null,
                             tint = Color.White.copy(alpha = 0.94f),
-                            modifier = Modifier.size(if (isNonAsciiDial) 14.dp else 15.dp)
+                            modifier = Modifier.size(15.dp)
                         )
-                        Text(
-                            text = timeNumeric,
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = if (isNonAsciiDial) 15.5.sp else 19.sp,
-                                lineHeight = if (isNonAsciiDial) 18.sp else 21.sp,
-                                fontFeatureSettings = "tnum",
-                                platformStyle = ArtCarePlatformTextStyle,
-                                lineHeightStyle = ArtCareLineHeightStyle
-                            ),
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false,
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            text = timePeriod,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = if (isNonAsciiDial) 9.8.sp else 10.5.sp,
-                                lineHeight = if (isNonAsciiDial) 12.5.sp else 12.sp,
-                                platformStyle = ArtCarePlatformTextStyle,
-                                lineHeightStyle = ArtCareLineHeightStyle
-                            ),
-                            color = Color.White.copy(alpha = 0.92f),
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false,
-                            textAlign = TextAlign.Center
-                        )
+                        Box(
+                            modifier = Modifier.height(22.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = timeNumeric,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontSize = if (isNonAsciiDial) 16.sp else 19.sp,
+                                    lineHeight = if (isNonAsciiDial) 20.sp else 21.sp,
+                                    fontFeatureSettings = "tnum",
+                                    platformStyle = ArtCarePlatformTextStyle,
+                                    lineHeightStyle = ArtCareLineHeightStyle
+                                ),
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        Box(
+                            modifier = Modifier.height(14.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = timePeriod,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = if (isNonAsciiDial) 10.sp else 10.5.sp,
+                                    lineHeight = if (isNonAsciiDial) 13.sp else 12.sp,
+                                    platformStyle = ArtCarePlatformTextStyle,
+                                    lineHeightStyle = ArtCareLineHeightStyle
+                                ),
+                                color = Color.White.copy(alpha = 0.92f),
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
@@ -926,7 +958,7 @@ private fun StatTileCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.heightIn(min = 58.dp),
+        modifier = modifier.fillMaxHeight(),
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -935,7 +967,7 @@ private fun StatTileCard(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -955,24 +987,38 @@ private fun StatTileCard(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
             ) {
-                AutoFitSingleLineText(
-                    text = value,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
-                    maxFontSize = 18.sp,
-                    minFontSize = 10.sp
-                )
-                AutoFitSingleLineText(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.SemiBold,
-                    maxFontSize = 11.sp,
-                    minFontSize = 7.5.sp
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(22.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    AutoFitSingleLineText(
+                        text = value,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
+                        maxFontSize = 18.sp,
+                        minFontSize = 10.sp
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(16.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    AutoFitSingleLineText(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold,
+                        maxFontSize = 11.sp,
+                        minFontSize = 7.5.sp
+                    )
+                }
             }
         }
     }
@@ -996,11 +1042,13 @@ private fun SevenDayStripCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -1018,7 +1066,7 @@ private fun SevenDayStripCard(
                 val calLinkInk = if (isArtDarkTheme()) Color(0xFFF0F3F8) else MaterialTheme.colorScheme.primary
                 Box(
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
+                        .height(48.dp)
                         .clip(RoundedCornerShape(50))
                         .clickable(onClick = onOpenCalendar)
                         .testTag("open_calendar_link"),
@@ -1076,7 +1124,7 @@ private fun SevenDayStripCard(
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(16.dp))
@@ -1084,18 +1132,26 @@ private fun SevenDayStripCard(
                             .padding(vertical = 2.dp, horizontal = 1.dp)
                             .testTag("strip_day_${day.key}")
                     ) {
-                        AutoFitSingleLineText(
-                            text = strings.weekdayShort.getOrElse(day.dayOfWeekIndex()) { "" },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                            maxFontSize = 11.sp,
-                            minFontSize = 7.5.sp,
-                            textAlign = TextAlign.Center
-                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(18.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AutoFitSingleLineText(
+                                text = strings.weekdayShort.getOrElse(day.dayOfWeekIndex()) { "" },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                                maxFontSize = 11.sp,
+                                minFontSize = 7.5.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
+                                .aspectRatio(1f)
                                 .clip(CircleShape)
                                 .background(bgColor),
                             contentAlignment = Alignment.Center
@@ -1241,7 +1297,7 @@ private fun AutoFitSingleLineText(
     val effectiveMin = (minFontSize.value * scale).coerceAtLeast(7.5f).sp
     var fontSize by remember(text, effectiveMax, effectiveMin) { mutableStateOf(effectiveMax) }
     var readyToDraw by remember(text, effectiveMax, effectiveMin) { mutableStateOf(false) }
-    val lineFactor = if (scale < 0.9f) 1.38f else 1.24f
+    val lineFactor = if (scale < 0.9f) 1.30f else 1.22f
 
     Text(
         text = text,
